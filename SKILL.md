@@ -102,9 +102,21 @@ estrella con un recuadro de color que se dibuja de izquierda a derecha (en vez d
 - `mapa`: país hecho de cuadritos (península ibérica por defecto, `forma` = polígono 0..1) inclinado en 3D, se llena
   del centro afuera; `pines` [{x,y,ini,et}], `leyenda`, `fuente`.
 - `contador`: tabla con cifra que sube (`n`, `sep`) y recuadro al final; `columnas`, `filas`, `pie`.
-- `suelo`: cifra gigante (`valor`, `decimales`, `sufijo`) sobre un suelo de puntos en perspectiva con cuadritos que brillan.
 - `barras`: barras que crecen, una `dest` con etiqueta `med` resaltada.
 - `anillo`: porcentaje en anillo (`pct`), `badge`, `minis` [[etiqueta, valor]].
-- `portatil`: portátil con app (`filas`, `boton`, `chip`). `factura`: líneas, total y sello.
+- `factura`: líneas, total y sello.
+
+**Piezas three.js** (3D de verdad, con luz, niebla y profundidad; cada una pinta su propio canvas WebGL desde el
+tiempo del vídeo, así que cada render sale idéntico; `construir.py` copia `scripts/three/` a `comp/lib/` solo si
+el plan usa alguna):
+- `suelo`: cifra gigante (`valor`, `decimales`, `sufijo`) sobre miles de puntos en 3D con la cámara volando por
+  encima, cuadritos de acento que se encienden con halo y niebla al fondo; `chip`, `izq`.
+- `esfera`: cifra con recuadro a la izquierda (`n`, `sep`, `etiqueta`, `chip`) y una bola de puntos que gira
+  (`puntos`, `radio`, `x`, `y`), como la del «13,000»; `minis` [[etiqueta, valor]] opcionales debajo.
+- `portatil`: portátil 3D que se abre, con la app dibujada en la pantalla como textura (`app`, `titulo`, `filas`,
+  `boton`); `chip` debajo (`chip_y` para moverlo). Marcas `f0`, `f1`… y `boton`.
+- `movil`: móvil 3D que gira un poco, con mensajes de chat que aparecen (`filas`, alternando ellos/tú).
+Las tarjetas con mucho texto (contador, factura, tablas, chat plano, código) siguen en HTML: el texto sale nítido y
+se cambia fácil; en el original también son planas.
 Marcas de tiempo opcionales por tarjeta (`n`, `caja`, `pin0`, `med`, `badge`, `sello`…). Ejemplo y fotogramas en
 `examples/demo-dato/`. Las cifras de un vídeo de datos tienen que ser reales y con fuente.

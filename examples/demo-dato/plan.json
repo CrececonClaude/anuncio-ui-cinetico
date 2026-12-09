@@ -1,6 +1,7 @@
 {
  "marca": "Crece con Claude",
  "motor": "three",
+ "three_dir": "E:/VIDEOS INSTA/estilo-ripping/kit/three",
  "estrella": "caja",
  "tema": {
   "acento": "#B842AC",
@@ -12,11 +13,13 @@
  "estrellas": [
   5,
   11,
-  19,
-  26,
-  34,
-  41,
-  47
+  18,
+  24,
+  31,
+  39,
+  46,
+  53,
+  59
  ],
  "escenas": [
   {
@@ -87,9 +90,34 @@
    }
   },
   {
+   "tipo": "esfera",
+   "fondo": "claro",
+   "desde": 15,
+   "p": {
+    "n": 142,
+    "etiqueta": "PALABRAS EN 44 SEGUNDOS",
+    "chip": "nuestro v3",
+    "sep": ".",
+    "minis": [
+     [
+      "ritmo",
+      "194 ppm"
+     ],
+     [
+      "escenas",
+      "9"
+     ],
+     [
+      "voz",
+      "17c"
+     ]
+    ]
+   }
+  },
+  {
    "tipo": "suelo",
    "fondo": "oscuro",
-   "desde": 15,
+   "desde": 20,
    "p": {
     "valor": 24.7,
     "sufijo": " dB",
@@ -100,7 +128,7 @@
   {
    "tipo": "barras",
    "fondo": "claro",
-   "desde": 23,
+   "desde": 28,
    "p": {
     "titulo": "cortes por minuto",
     "cabecera": "Tres reels medidos",
@@ -127,7 +155,7 @@
   {
    "tipo": "anillo",
    "fondo": "oscuro",
-   "desde": 30,
+   "desde": 35,
    "p": {
     "pct": 80,
     "titulo": "tiempo con voz",
@@ -147,7 +175,7 @@
   {
    "tipo": "portatil",
    "fondo": "claro",
-   "desde": 38,
+   "desde": 43,
    "p": {
     "app": "Claude Code",
     "titulo": "anuncio-ui-cinetico",
@@ -163,9 +191,24 @@
    }
   },
   {
+   "tipo": "movil",
+   "fondo": "oscuro",
+   "desde": 49,
+   "p": {
+    "app": "mensajes",
+    "titulo": "Crece con Claude",
+    "filas": [
+     "¿Cómo lo hiciste?",
+     "Con una skill de Claude",
+     "¿Me la pasas?",
+     "Comenta ANIMA"
+    ]
+   }
+  },
+  {
    "tipo": "factura",
    "fondo": "claro",
-   "desde": 44,
+   "desde": 56,
    "p": {
     "de": "Crece con Claude",
     "para": "Tu próximo reel",

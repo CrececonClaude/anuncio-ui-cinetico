@@ -272,17 +272,25 @@ tl.fromTo('#{p}-plus',{{scale:0}},{{scale:1,duration:.3,ease:'back.out(3)'}},{t.
 def c_final(p, t, d, P):
     word = P.get("palabra", "ANIMA")
     letters = "".join(f'<span class="lt" id="{p}-t{i}">{esc(ch)}</span>' for i, ch in enumerate(word))
-    h = f"""<div id="{p}-logo" style="position:absolute;left:390px;top:560px;width:300px;height:300px;border-radius:80px;background:var(--accent);color:#fff;font-size:170px;display:flex;align-items:center;justify-content:center;box-shadow:0 40px 90px rgba(0,0,0,.2)">✦</div>
-<div id="{p}-brand" style="position:absolute;left:0;right:0;top:900px;text-align:center;font:800 76px Outfit;color:var(--ink);letter-spacing:-.03em">{esc(P.get('marca','Crece con Claude'))}</div>
-<div class="card" id="{p}-cm" style="left:130px;top:1080px;width:820px;padding:30px 36px"><div class="lab">añade un comentario</div>
+    h = f"""<div id="{p}-logo" style="position:absolute;left:420px;top:500px;width:240px;height:240px;border-radius:66px;background:var(--accent);color:#fff;font-size:130px;display:flex;align-items:center;justify-content:center;box-shadow:0 40px 90px rgba(0,0,0,.2)">✦</div>
+<div id="{p}-brand" style="position:absolute;left:0;right:0;top:770px;text-align:center;font:800 76px Outfit;color:var(--ink);letter-spacing:-.03em">{esc(P.get('marca','Crece con Claude'))}</div>
+<div class="card" id="{p}-pf" style="left:150px;top:1300px;width:780px;padding:28px 32px"><div class="row">
+<div style="width:110px;height:110px;border-radius:50%;background:var(--accent);color:#fff;font-size:56px;display:flex;align-items:center;justify-content:center">✦</div>
+<div><div style="font:700 40px Outfit">{esc(P.get('marca','Crece con Claude'))}</div><div class="lab">{esc(P.get('sub','vídeos hechos con código'))}</div></div></div>
+<div class="row" style="margin-top:22px;gap:16px"><div class="follow" id="{p}-fw">Seguir</div><div class="msg">Mensaje</div></div></div>
+<div class="card" id="{p}-cm" style="left:130px;top:920px;width:820px;padding:30px 36px"><div class="lab">añade un comentario</div>
 <div class="row" style="margin-top:16px"><div class="av"></div><div style="font:800 76px Outfit;letter-spacing:.06em" class="acc">{letters}<span class="cur" id="{p}-cur">|</span></div>
 <div class="send" id="{p}-send">enviar</div></div></div>"""
     css = f""".av{{width:90px;height:90px;border-radius:50%;background:var(--chip)}}
 .send{{margin-left:auto;background:var(--accent);color:#fff;font:700 32px Outfit;padding:14px 28px;border-radius:999px}}
-.cur{{color:var(--ink);font-weight:300}}"""
+.cur{{color:var(--ink);font-weight:300}}
+.follow{{flex:1;text-align:center;background:#3B82F6;color:#fff;font:700 32px Outfit;padding:16px;border-radius:16px}}
+.msg{{flex:1;text-align:center;background:var(--chip);color:var(--ink);font:700 32px Outfit;padding:16px;border-radius:16px}}"""
     js = f"""tl.fromTo('#{p}-logo',{{scale:.3,opacity:0,rotation:-20}},{{scale:1,opacity:1,rotation:0,duration:.45,ease:'back.out(2)'}},0.02);
 tl.fromTo('#{p}-brand',{{y:40,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.25);
 tl.fromTo('#{p}-cm',{{y:80,opacity:0}},{{y:0,opacity:1,duration:.35,ease:'power3.out'}},0.4);
+tl.fromTo('#{p}-pf',{{y:80,opacity:0}},{{y:0,opacity:1,duration:.35,ease:'power3.out'}},{t.get('palabra',0.8)}+{len(word)*0.09+0.5:.2f});
+tl.fromTo('#{p}-fw',{{scale:1}},{{scale:.92,duration:.1,yoyo:true,repeat:1}},{t.get('palabra',0.8)}+{len(word)*0.09+1.3:.2f});
 tl.fromTo('#{p} .lt',{{opacity:0}},{{opacity:1,duration:.01,stagger:.09}},{t.get('palabra',0.8)});
 tl.fromTo('#{p}-cur',{{opacity:1}},{{opacity:0,duration:.01,repeat:{max(1,int(d/0.25))},yoyo:true,repeatDelay:.24}},0.4);
 tl.fromTo('#{p}-send',{{scale:1}},{{scale:1.15,duration:.12,yoyo:true,repeat:1}},{t.get('palabra',0.8)}+{len(word)*0.09+0.2:.2f});"""
@@ -291,7 +299,7 @@ tl.fromTo('#{p}-send',{{scale:1}},{{scale:1.15,duration:.12,yoyo:true,repeat:1}}
 
 CARDS = {k[2:]: v for k, v in globals().items() if k.startswith("c_")}
 sys.path.insert(0, str(Path(__file__).parent))
-from tarjetas_dato import CARDS_DATO
+from tarjetas_dato import CARDS_DATO, NECESITA_THREE
 CARDS.update(CARDS_DATO)
 
 
@@ -340,7 +348,7 @@ def main():
         sid = f"s{k+1:02d}"; t0, t1 = starts[k], ends[k]; dd = round(t1 - t0, 3)
         pal = dark if s.get("fondo") == "oscuro" else light
         tloc = {m: round(max(0.05, words[i]["s"] - t0), 3) for m, i in s.get("marcas", {}).items()}
-        h, css, js = CARDS[s["tipo"]](sid, tloc, dd, s.get("p", {}))
+        h, css, js = CARDS[s["tipo"]](sid, tloc, dd, {**s.get("p", {}), "_t0": round(t0, 3)})
         vars_ = ";".join(f"--{k2}:{v}" for k2, v in pal.items()) + f";--accent:{acc}"
         glow = (f"radial-gradient(circle at 50% 55%, {acc}55 0%, transparent 55%)," if s.get("fondo") == "oscuro" else "")
         grid = ("linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px)"
@@ -349,8 +357,11 @@ def main():
         punch = s.get("punch")  # marca donde la cámara salta (punch-in)
         pj = ""
         if punch is not None:
-            pt = round(max(0.1, words[punch]["s"] - t0), 3)
-            pj = f"tl.fromTo('#{sid}-punch',{{scale:1}},{{scale:1.08,duration:0.001,ease:'none'}},{pt});"
+            pl = punch if isinstance(punch, list) else [punch]
+            for j, pw in enumerate(pl):
+                pt = round(max(0.1, words[pw]["s"] - t0), 3)
+                sc, oy = (1.09, 40 if j % 2 == 0 else -30) if j % 2 == 0 else (1.0, 0)
+                pj += f"tl.fromTo('#{sid}-punch',{{scale:{1.0 if j % 2 == 0 else 1.09},y:{0 if j % 2 == 0 else 40}}},{{scale:{sc},y:{oy},duration:0.001,ease:'none',immediateRender:{'true' if j == 0 else 'false'}}},{pt});"
         push = s.get("camara", "in")
         a0, a1 = (1.0, 1.05) if push == "in" else (1.06, 1.0)
         f = f"""<template>
@@ -366,6 +377,7 @@ def main():
 <script>
 const tl = gsap.timeline({{paused:true}});
 tl.fromTo('#{sid}-cam',{{scale:{a0}}},{{scale:{a1},duration:{dd},ease:'none'}},0);
+tl.fromTo('#{sid}-cam',{{x:-5,y:3,rotation:-.22}},{{x:5,y:-3,rotation:.22,duration:1.6,ease:'sine.inOut',yoyo:true,repeat:{max(0, int(dd/1.6))}}},0);
 {js}
 {pj}
 window.__timelines["{sid}"] = tl;
@@ -430,6 +442,19 @@ window.__timelines["titular"] = tl;
     sq = "".join(f'<div class="px" id="px{r*cols+c}" style="left:{c*cell:.1f}px;top:{r*cell:.1f}px"></div>' for r in range(rows) for c in range(cols))
     parts = "".join(f'<div class="pt" id="pt{i}"></div>' for i in range(34))
     pix_t = [round(t, 3) for t, f in zip(cut_times, flips) if f == "pixel"]
+    three = plan.get("motor") == "three"
+    if three or any(s["tipo"] in NECESITA_THREE for s in scenes):
+        lib = comp / "lib"; lib.mkdir(exist_ok=True)
+        for f3 in ("three.module.js", "three.core.js"):
+            shutil.copy(Path(plan.get("three_dir", Path(__file__).parent / "three")) / f3, lib / f3)
+    if three:
+        sys.path.insert(0, str(Path(__file__).parent)); from voxeles import voxeles_html
+        sq, parts = "", ""
+        (comp / "compositions" / "voxeles.html").write_text(
+            voxeles_html(dur, pix_t, [dark_at(t + 0.01) for t in pix_t], acc, light["bg"], dark["bg"]), encoding="utf-8")
+        lib = comp / "lib"; lib.mkdir(exist_ok=True)
+        for f3 in ("three.module.js", "three.core.js"):
+            shutil.copy(Path(plan.get("three_dir", Path(__file__).parent / "three")) / f3, lib / f3)
     pixeles = f"""<template>
 <style>
 #pixeles{{position:absolute;inset:0;pointer-events:none}}
@@ -445,7 +470,7 @@ window.__timelines["titular"] = tl;
 <script>
 const tl = gsap.timeline({{paused:true}});
 let s=1234567;const r=()=>((s=Math.imul(s^s>>>15,2246822507)+0x6D2B79F5|0)>>>0)/4294967296;
-const N={cols*rows}, ACC='{acc}', LIGHT='{light["bg"]}', DARK='#1b1c1e';
+const N={0 if three else cols*rows}, ACC='{acc}', LIGHT='{light["bg"]}', DARK='#1b1c1e';
 const cuts={json.dumps(pix_t)}, flipsDark={json.dumps([dark_at(t + 0.01) for t in pix_t])};
 const allCuts={json.dumps([round(t,3) for t in cut_times])}, allDark={json.dumps([dark_at(t + 0.01) for t in cut_times])};
 // colores fijos por cuadro: fondo, acento o casi negro
@@ -456,7 +481,7 @@ cuts.forEach((T,k)=>{{
   ids.forEach((id,j)=>{{tl.fromTo(id,{{opacity:0}},{{opacity:1,duration:.02}},T-.15+din[j]);tl.to(id,{{opacity:0,duration:.02}},T+.02+dout[j]);}});
 }});
 // partículas: cuadritos que suben despacio
-for(let i=0;i<34;i++){{const x=r()*{W}, y=r()*{H}, sz=8+r()*18, el='#pt'+i;
+for(let i=0;i<{0 if three else 34};i++){{const x=r()*{W}, y=r()*{H}, sz=8+r()*18, el='#pt'+i;
   document.getElementById('pt'+i).style.cssText+=`;left:${{x}}px;top:${{y}}px;width:${{sz}}px;height:${{sz}}px;background:${{r()<.5?ACC:'#ffffff'}}`;
   tl.fromTo(el,{{y:0}},{{y:-300-r()*500,duration:{dur},ease:'none'}},0);}}
 // color de la marca según el fondo
@@ -474,6 +499,7 @@ window.__timelines["pixeles"] = tl;
 <div id="root" data-composition-id="main" data-start="0" data-duration="{dur:.3f}" data-width="{W}" data-height="{H}">
 {chr(10).join(hosts)}
 <div id="titular" data-composition-id="titular" data-composition-src="compositions/titular.html" data-start="0" data-duration="{dur:.3f}" data-track-index="2" data-track-kind="captions" data-width="{W}" data-height="{H}" style="z-index:5"></div>
+{'<div id="voxeles" data-composition-id="voxeles" data-composition-src="compositions/voxeles.html" data-start="0" data-duration="%.3f" data-track-index="3" data-track-kind="graphics" data-width="%d" data-height="%d" style="z-index:7"></div>' % (dur, W, H) if three else ''}
 <div id="pixeles" data-composition-id="pixeles" data-composition-src="compositions/pixeles.html" data-start="0" data-duration="{dur:.3f}" data-track-index="3" data-track-kind="graphics" data-width="{W}" data-height="{H}" style="z-index:8"></div>
 <audio id="mezcla" class="clip" data-start="0" data-duration="{dur:.3f}" data-track-index="4" data-volume="1" src="assets/mezcla.wav"></audio>
 </div>
