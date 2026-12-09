@@ -138,6 +138,14 @@ el plan usa alguna):
 - `portatil`: portátil 3D que se abre, con la app dibujada en la pantalla como textura (`app`, `titulo`, `filas`,
   `boton`); `chip` debajo (`chip_y` para moverlo). Marcas `f0`, `f1`… y `boton`.
 - `movil`: móvil 3D que gira un poco, con mensajes de chat que aparecen (`filas`, alternando ellos/tú).
+- `mapa3d`: cubos 3D que suben del suelo en ola y forman una figura (`forma`: polígono 0..1, la península por
+  defecto, o `"play"`); `columnas`, `relieve`, `inclina`; opcional `cifra` grande con recuadro.
+- `barras3d`: barras 3D con luz que crecen, la `dest` en acento, con valor y nombre en HTML que siguen a cada barra
+  mientras la cámara gira (`barras` [{et, v, dest}], `titulo`, `dec`, `sufijo`).
+- `anillo3d`: anillo (toro) 3D que se llena hasta `pct`, inclinado y girando, con la cifra en el centro, `sub` y `badge`.
+Ejemplos sin voz de 40 s: `examples/video02-datos-40s/` (10 planos, cifras reales de los 3 reels) y
+`examples/video03-3d-40s/` (16 planos de ~2,5 s, 11 en 3D). Cada uno trae `hacer_plan.py`, que escribe el guion,
+unos tiempos de palabra inventados (sin voz) y el plan; música: `musica.base()` normalizada a −16 LUFS.
 Las tarjetas con mucho texto (contador, factura, tablas, chat plano, código) siguen en HTML: el texto sale nítido y
 se cambia fácil; en el original también son planas.
 Marcas de tiempo opcionales por tarjeta (`n`, `caja`, `pin0`, `med`, `badge`, `sello`…). Ejemplo y fotogramas en

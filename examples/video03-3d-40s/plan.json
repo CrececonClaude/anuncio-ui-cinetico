@@ -1,0 +1,423 @@
+{
+ "marca": "Crece con Claude",
+ "motor": "three",
+ "variante": "dato",
+ "estrella": "caja",
+ "titular_px": 68,
+ "titular_y": 260,
+ "tema": {
+  "acento": "#B842AC",
+  "claro": "#F2F3EF",
+  "oscuro": "#0F0E0F"
+ },
+ "duracion": 40.0,
+ "palabras_por_bloque": 3,
+ "estrellas": [
+  5,
+  7,
+  14,
+  23,
+  29,
+  36,
+  42,
+  51,
+  57,
+  64,
+  66,
+  74,
+  81,
+  86,
+  89,
+  92
+ ],
+ "escenas": [
+  {
+   "tipo": "mapa3d",
+   "fondo": "claro",
+   "p": {
+    "forma": "play",
+    "columnas": 22,
+    "alto": 1.0,
+    "y": 0,
+    "relieve": 140
+   },
+   "chips": [
+    {
+     "t": "0 cámaras",
+     "estilo": "oscuro",
+     "x": 120,
+     "y": 1440,
+     "at": 0.5
+    },
+    {
+     "t": "100 % código",
+     "estilo": "acento",
+     "x": 560,
+     "y": 1440,
+     "at": 0.8
+    }
+   ],
+   "desde": 0,
+   "marcas": {}
+  },
+  {
+   "tipo": "suelo",
+   "fondo": "oscuro",
+   "p": {
+    "valor": 1200,
+    "decimales": 0,
+    "sufijo": "",
+    "chip": "30 por segundo",
+    "izq": "FOTOGRAMAS · 40 S"
+   },
+   "desde": 6,
+   "marcas": {
+    "n": 7
+   }
+  },
+  {
+   "tipo": "portatil",
+   "fondo": "claro",
+   "p": {
+    "app": "HyperFrames",
+    "titulo": "render · 1.200 fotogramas",
+    "filas": [
+     "fotograma 0001",
+     "fotograma 0002",
+     "fotograma 0003",
+     "fotograma 0004",
+     "…"
+    ],
+    "boton": "Renderizar",
+    "chip": "uno a uno"
+   },
+   "desde": 12,
+   "marcas": {
+    "boton": 19
+   }
+  },
+  {
+   "tipo": "esfera",
+   "fondo": "oscuro",
+   "p": {
+    "n": 1600,
+    "etiqueta": "PUNTOS EN 3D",
+    "chip": "three.js"
+   },
+   "desde": 20,
+   "marcas": {
+    "n": 23
+   }
+  },
+  {
+   "tipo": "barras3d",
+   "fondo": "claro",
+   "p": {
+    "titulo": "CORTES POR MINUTO · 3 REELS",
+    "dec": 1,
+    "barras": [
+     {
+      "et": "problema",
+      "v": 51.7
+     },
+     {
+      "et": "anuncio",
+      "v": 46.4
+     },
+     {
+      "et": "datos",
+      "v": 22.8,
+      "dest": 1
+     }
+    ]
+   },
+   "desde": 25,
+   "marcas": {
+    "barras": 26
+   }
+  },
+  {
+   "tipo": "anillo3d",
+   "fondo": "oscuro",
+   "p": {
+    "pct": 59,
+    "sub": "DE LOS LIKES · REEL DE DATOS",
+    "badge": "datos"
+   },
+   "desde": 30,
+   "marcas": {
+    "n": 36
+   }
+  },
+  {
+   "tipo": "movil",
+   "fondo": "claro",
+   "p": {
+    "app": "mensajes",
+    "titulo": "Crece con Claude",
+    "filas": [
+     "¿Esto es 3D?",
+     "Sí, con three.js",
+     "¿Y la luz?",
+     "Calculada"
+    ]
+   },
+   "chips": [
+    {
+     "t": "luz real",
+     "estilo": "suave",
+     "x": 110,
+     "y": 600,
+     "at": 0.4
+    },
+    {
+     "t": "reflejos",
+     "estilo": "suave",
+     "x": 760,
+     "y": 1460,
+     "at": 0.7
+    }
+   ],
+   "desde": 38,
+   "marcas": {}
+  },
+  {
+   "tipo": "mapa3d",
+   "fondo": "oscuro",
+   "p": {
+    "columnas": 30,
+    "relieve": 160
+   },
+   "desde": 45,
+   "marcas": {}
+  },
+  {
+   "tipo": "contador",
+   "fondo": "claro",
+   "p": {
+    "app": "Titular",
+    "pestanas": [
+     "Texto",
+     "3D",
+     "Audio"
+    ],
+    "n": 98,
+    "sep": ".",
+    "etiqueta": "palabras",
+    "sub": "HTML NÍTIDO",
+    "columnas": [
+     "pieza",
+     "hecha con",
+     "tipo"
+    ],
+    "filas": [
+     [
+      "titular",
+      "HTML",
+      "#texto"
+     ],
+     [
+      "tarjetas",
+      "HTML",
+      "#texto"
+     ],
+     [
+      "esfera",
+      "three.js",
+      "#3D"
+     ],
+     [
+      "suelo",
+      "three.js",
+      "#3D"
+     ]
+    ],
+    "pie": "el texto siempre en HTML"
+   },
+   "desde": 52,
+   "marcas": {
+    "n": 57
+   }
+  },
+  {
+   "tipo": "barras3d",
+   "fondo": "oscuro",
+   "p": {
+    "titulo": "LIKES · 3 REELS MEDIDOS",
+    "barras": [
+     {
+      "et": "anuncio",
+      "v": 172
+     },
+     {
+      "et": "problema",
+      "v": 518
+     },
+     {
+      "et": "datos",
+      "v": 973,
+      "dest": 1
+     }
+    ]
+   },
+   "desde": 59,
+   "marcas": {
+    "barras": 60
+   }
+  },
+  {
+   "tipo": "esfera",
+   "fondo": "claro",
+   "p": {
+    "n": 16,
+    "etiqueta": "PLANOS EN 40 SEGUNDOS",
+    "chip": "uno cada 2,5 s",
+    "minis": [
+     [
+      "fotogramas",
+      "1.200"
+     ],
+     [
+      "piezas 3D",
+      "11"
+     ],
+     [
+      "coste",
+      "0 €"
+     ]
+    ]
+   },
+   "desde": 65,
+   "marcas": {
+    "n": 66
+   }
+  },
+  {
+   "tipo": "suelo",
+   "fondo": "oscuro",
+   "p": {
+    "valor": 2.5,
+    "decimales": 1,
+    "sufijo": " s",
+    "chip": "por plano",
+    "izq": "RITMO DE CORTE"
+   },
+   "desde": 71,
+   "marcas": {
+    "n": 74
+   }
+  },
+  {
+   "tipo": "posts",
+   "fondo": "claro",
+   "p": {
+    "y": 560,
+    "pildora": "calculado",
+    "pildora_y": 1330,
+    "a": {
+     "nombre": "Con código",
+     "usuario": "este vídeo",
+     "texto": "Cada fotograma se calcula",
+     "cab": "Lo que hace falta",
+     "filas": [
+      [
+       "1",
+       "un guion",
+       0
+      ],
+      [
+       "2",
+       "un plan",
+       0
+      ],
+      [
+       "3",
+       "un render",
+       0
+      ]
+     ],
+     "likes": "0 €",
+     "resp": "sale idéntico"
+    },
+    "b": {
+     "nombre": "Con cámara",
+     "usuario": "lo de siempre",
+     "texto": "Grabar, editar, repetir",
+     "cab": "Lo que hace falta",
+     "chips": [
+      "Cámara",
+      "Luz",
+      "Trípode",
+      "Edición",
+      "Tomas",
+      "Horas"
+     ],
+     "likes": "—",
+     "resp": "cada vez distinto"
+    }
+   },
+   "desde": 76,
+   "marcas": {
+    "pildora": 81
+   }
+  },
+  {
+   "tipo": "anillo3d",
+   "fondo": "claro",
+   "p": {
+    "pct": 100,
+    "sub": "IGUAL EN CADA RENDER",
+    "badge": "idéntico"
+   },
+   "desde": 82,
+   "marcas": {
+    "n": 86
+   }
+  },
+  {
+   "tipo": "factura",
+   "fondo": "claro",
+   "p": {
+    "de": "Crece con Claude",
+    "de_sub": "vídeos hechos con código",
+    "numero": "nº 0003",
+    "para": "Este vídeo",
+    "para_sub": "40 s · 16 planos",
+    "lineas": [
+     [
+      "three.js",
+      "0 €"
+     ],
+     [
+      "HyperFrames",
+      "0 €"
+     ],
+     [
+      "Música en código",
+      "0 €"
+     ]
+    ],
+    "total": "0 €",
+    "sello": "GRATIS",
+    "estado": "Gratis",
+    "pie": "Sin licencias de pago"
+   },
+   "desde": 87,
+   "marcas": {
+    "sello": 89
+   }
+  },
+  {
+   "tipo": "final",
+   "fondo": "claro",
+   "p": {
+    "palabra": "3D",
+    "sub": "vídeos hechos con código"
+   },
+   "desde": 91,
+   "marcas": {
+    "palabra": 92
+   }
+  }
+ ]
+}

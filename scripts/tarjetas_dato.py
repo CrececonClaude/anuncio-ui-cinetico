@@ -464,5 +464,104 @@ def c_movil(p, t, d, P):
     return _aparato(p, t, d, P, "movil")
 
 
+# ---------------------------------------------------------------- más piezas three.js: mapa de cubos, barras 3D, anillo 3D
+def _luces(cam_z=True):
+    return """
+const cam=new THREE.PerspectiveCamera(30,W/H,10,9000);cam.position.set(0,0,(H/2)/Math.tan(15*Math.PI/180));cam.lookAt(0,0,0);
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a6070,1.5));const kl=new THREE.DirectionalLight(0xffffff,2.1);kl.position.set(-500,900,700);scene.add(kl);
+const rim=new THREE.DirectionalLight(ACC.getHex(),1.3);rim.position.set(700,-300,-500);scene.add(rim);
+function pip(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[x1,y1]=P[i],[x2,y2]=P[j];if((y1>y)!=(y2>y)&&x<(x2-x1)*(y-y1)/(y2-y1)+x1)c=!c;}return c;}
+const V3=new THREE.Vector3();
+function aPantalla(obj,x,y,z){V3.set(x,y,z);obj.localToWorld(V3);V3.project(cam);return [(V3.x+1)/2*W,(1-V3.y)/2*H];}"""
+
+
+PLAY = [(.18, .08), (.92, .5), (.18, .92)]
+
+
+def c_mapa3d(p, t, d, P):
+    """Cubos 3D que suben del suelo en ola y forman una figura (`forma`, polígono 0..1; por defecto la península;
+    "play" = triángulo de reproducir). Opcional: `cifra` grande encima con recuadro y `chip`."""
+    forma = P.get("forma", IBERIA)
+    if forma == "play":
+        forma = PLAY
+    cols = P.get("columnas", 26); at = t.get("n", 0.3)
+    cuerpo = _luces() + f"""
+const FORMA={json.dumps(forma)}, C={cols}, SZ=900/C, ROWS=Math.round(C*{P.get("alto", 0.85)});
+const cells=[];
+for(let gy=0;gy<ROWS;gy++)for(let gx=0;gx<C;gx++){{const x=(gx+.5)/C,y=(gy+.5)/ROWS;if(!pip(x,y,FORMA))continue;
+  const c=new THREE.Color('#ffffff').lerp(ACC,.35+rnd()*.65);cells.push({{x:(x-.5)*900,z:(y-.5)*ROWS*SZ,d:Math.hypot(x-.5,y-.5),h:30+rnd()*({P.get("relieve", 110)}),c}});}}
+const box=new THREE.InstancedMesh(new THREE.BoxGeometry(SZ*.82,1,SZ*.82),new THREE.MeshStandardMaterial({{roughness:.45,metalness:.05}}),cells.length);
+cells.forEach((q,i)=>box.setColorAt(i,q.c));
+const grp=new THREE.Group();grp.add(box);scene.add(grp);grp.position.set(0,{P.get("y", -40)},0);
+const M=new THREE.Matrix4(),Q=new THREE.Quaternion(),S=new THREE.Vector3(),V=new THREE.Vector3();
+function draw(lt){{grp.rotation.set({P.get("inclina", 0.95)},-.35+lt*.09,0);
+  cells.forEach((q,i)=>{{const k=back((lt-.05-q.d*1.3)/.35);const h=Math.max(1e-3,q.h*k+(k>0?6*Math.sin(lt*3+q.d*12):0));
+    V.set(q.x,h/2,q.z);S.set(1,h,1);M.compose(V,Q,S);box.setMatrixAt(i,M);}});box.instanceMatrix.needsUpdate=true;}}"""
+    h = _gl(p, P, d, cuerpo)
+    css = ""
+    js = ""
+    if P.get("cifra") is not None:
+        h += f'<div class="m3v"><i class="bx" id="{p}-bx"></i><span id="{p}-n">0</span><small>{esc(P.get("sufijo",""))}</small></div>'
+        css += f"""#{p} .m3v{{position:absolute;left:0;right:0;margin:auto;width:max-content;top:{P.get('cifra_y', 1330)}px;font:800 150px Outfit;letter-spacing:-.045em;color:var(--ink);padding:0 24px}}
+#{p} .m3v span,#{p} .m3v small{{position:relative}} #{p} .m3v small{{font-size:80px}}
+#{p} .m3v .bx{{position:absolute;inset:14px -2px 8px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:4px solid var(--accent);border-radius:8px;transform-origin:0 50%;transform:scaleX(0)}}"""
+        js += fmt_js() + contar_js(p, f"{p}-n", P["cifra"], at, 0.5, P.get("sep", "."), P.get("decimales", 0)) + caja_js(f"{p}-bx", t.get("caja", at + 0.5))
+    return h, css, js
+
+
+def c_barras3d(p, t, d, P):
+    """Barras 3D con luz que crecen; la `dest` en acento. Etiquetas HTML (valor arriba, nombre abajo) que siguen a
+    cada barra mientras la cámara gira. `barras`: [{"et","v","dest"}], `titulo`, `sufijo`, `dec`."""
+    bs = P.get("barras", []); mx = max((b["v"] for b in bs), default=1); n = len(bs); at = t.get("barras", 0.2)
+    datos = json.dumps([{"v": b["v"], "h": 560 * b["v"] / mx, "dest": bool(b.get("dest"))} for b in bs])
+    cuerpo = _luces() + f"""
+const B={datos}, N=B.length, GAP=210, X0=-(N-1)*GAP/2;
+const grp=new THREE.Group();scene.add(grp);grp.position.set(0,{P.get("y", -330)},0);
+const base=new THREE.Mesh(new THREE.BoxGeometry(N*GAP+140,14,330),new THREE.MeshStandardMaterial({{color:new THREE.Color('#ffffff').lerp(ACC,.12),roughness:.6}}));base.position.y=-7;grp.add(base);
+const bars=B.map((b,i)=>{{const m=new THREE.Mesh(new THREE.BoxGeometry(150,1,150),new THREE.MeshStandardMaterial({{color:b.dest?ACC:new THREE.Color('#ffffff').lerp(ACC,.38),roughness:.35,metalness:.08,emissive:b.dest?ACC:0x000000,emissiveIntensity:b.dest?.18:0}}));
+  m.position.x=X0+i*GAP;grp.add(m);return m;}});
+const vals=[...Array(N)].map((_,i)=>document.getElementById('{p}-bv'+i)), labs=[...Array(N)].map((_,i)=>document.getElementById('{p}-bn'+i));
+const fmt=(v,dec)=>{{const s=v.toFixed(dec);return s.replace('.',',');}};
+function draw(lt){{grp.rotation.set(.32,-.5+lt*.12,0);
+  B.forEach((b,i)=>{{const k=ease((lt-{at}-i*.08)/.5);const h=Math.max(1,b.h*k);bars[i].scale.y=h;bars[i].position.y=h/2;
+    const [sx,sy]=aPantalla(grp,bars[i].position.x,h+30,0);vals[i].style.transform=`translate(${{sx-110}}px,${{sy-80}}px)`;vals[i].textContent=fmt(b.v*k,{P.get("dec", 0)})+'{P.get("sufijo", "")}';
+    vals[i].style.opacity=k>.02?1:0;const [lx,ly]=aPantalla(grp,bars[i].position.x,-10,170);labs[i].style.transform=`translate(${{lx-110}}px,${{ly+14}}px)`;}});}}"""
+    lab = "".join(f'<div class="b3v{" de" if b.get("dest") else ""}" id="{p}-bv{i}">0</div><div class="b3n" id="{p}-bn{i}">{esc(b["et"])}</div>' for i, b in enumerate(bs))
+    h = _gl(p, P, d, cuerpo) + lab + (f'<div class="b3t"><span class="lab">{esc(P.get("titulo",""))}</span></div>' if P.get("titulo") else "")
+    css = f"""#{p} .b3v,#{p} .b3n{{position:absolute;left:0;top:0;width:220px;text-align:center;z-index:2}}
+#{p} .b3v{{font:800 52px Outfit;color:var(--ink);letter-spacing:-.03em;opacity:0}}
+#{p} .b3v.de{{color:#fff;background:var(--accent);border-radius:16px;width:200px;margin-left:10px;padding:2px 0 6px;box-shadow:0 14px 34px color-mix(in srgb,var(--accent) 45%,transparent)}}
+#{p} .b3n{{font:600 24px Outfit;color:var(--muted)}}
+#{p} .b3t{{position:absolute;left:0;right:0;top:{P.get('titulo_y', 520)}px;text-align:center}}"""
+    return h, css, ""
+
+
+def c_anillo3d(p, t, d, P):
+    """Anillo 3D (toro) que se llena hasta `pct`, inclinado y girando despacio, con la cifra en el centro."""
+    pct = P.get("pct", 59); at = t.get("n", 0.2)
+    cuerpo = _luces() + f"""
+const grp=new THREE.Group();scene.add(grp);grp.position.set(0,{P.get("y", 0)},0);
+const pista=new THREE.Mesh(new THREE.TorusGeometry(250,38,24,160),new THREE.MeshStandardMaterial({{color:new THREE.Color('#ffffff').lerp(ACC,.2),roughness:.6,transparent:true,opacity:.55}}));grp.add(pista);
+const mat=new THREE.MeshStandardMaterial({{color:ACC,roughness:.28,metalness:.15,emissive:ACC,emissiveIntensity:.15}});
+let arco=new THREE.Mesh(new THREE.TorusGeometry(250,46,24,8,.01),mat);grp.add(arco);let ult=-1;
+const bolas=new THREE.InstancedMesh(new THREE.SphereGeometry(9,12,8),new THREE.MeshStandardMaterial({{color:ACC,roughness:.4}}),60);grp.add(bolas);
+const M=new THREE.Matrix4();
+for(let i=0;i<60;i++){{const a=i/60*Math.PI*2;M.makeTranslation(Math.cos(a)*330,Math.sin(a)*330,0);bolas.setMatrixAt(i,M);}}
+function draw(lt){{const k=ease((lt-{at})/.6);const a=Math.max(.01,Math.PI*2*{pct}/100*k);
+  if(Math.abs(a-ult)>1e-3){{grp.remove(arco);arco.geometry.dispose();arco=new THREE.Mesh(new THREE.TorusGeometry(250,46,24,Math.max(4,Math.round(160*a/6.283)),a),mat);
+    arco.rotation.z=Math.PI/2;grp.add(arco);ult=a;}}
+  grp.rotation.set(-.55+Math.sin(lt*.7)*.05,.35*Math.sin(lt*.5),0);bolas.rotation.z=-lt*.3;}}"""
+    h = _gl(p, P, d, cuerpo) + f"""<div class="a3c"><div class="a3n"><i class="bx" id="{p}-bx"></i><span id="{p}-n">0</span><small>%</small></div><div class="lab" style="font-size:17px;max-width:330px;margin:0 auto;line-height:1.35">{esc(P.get('sub',''))}</div></div>
+{f'<div class="a3b" id="{p}-bd">{esc(P["badge"])}</div>' if P.get('badge') else ''}"""
+    css = f"""#{p} .a3c{{position:absolute;left:0;right:0;top:{870 + P.get('y', 0) * -1}px;text-align:center;z-index:2}}
+#{p} .a3n{{position:relative;display:inline-block;font:800 140px Outfit;letter-spacing:-.045em;color:var(--ink);padding:0 20px}}
+#{p} .a3n span,#{p} .a3n small{{position:relative}} #{p} .a3n small{{font-size:76px}}
+#{p} .a3n .bx{{position:absolute;inset:12px -2px 8px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:4px solid var(--accent);border-radius:8px;transform-origin:0 50%;transform:scaleX(0)}}
+#{p} .a3b{{position:absolute;left:0;right:0;margin:auto;width:max-content;top:{1330 + P.get('y', 0) * -1}px;background:var(--accent);color:#fff;font:800 46px Outfit;padding:10px 34px 14px;border-radius:999px;box-shadow:0 18px 40px color-mix(in srgb,var(--accent) 45%,transparent);opacity:0;z-index:2}}"""
+    js = (fmt_js() + contar_js(p, f"{p}-n", pct, at, 0.6) + caja_js(f"{p}-bx", t.get("caja", at + 0.65))
+          + f"tl.fromTo('#{p}-bd',{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.22,ease:'back.out(3)'}},{t.get('badge', at + 0.5)});")
+    return h, css, js
+
+
 CARDS_DATO = {k[2:]: v for k, v in dict(globals()).items() if k.startswith("c_")}
-NECESITA_THREE = {"suelo", "esfera", "portatil", "movil"}
+NECESITA_THREE = {"suelo", "esfera", "portatil", "movil", "mapa3d", "barras3d", "anillo3d"}
