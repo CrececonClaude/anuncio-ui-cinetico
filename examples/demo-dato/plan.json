@@ -5,11 +5,11 @@
  "estrella": "caja",
  "tema": {
   "acento": "#B842AC",
-  "claro": "#F4F4F1",
-  "oscuro": "#151317"
+  "claro": "#F2F3EF",
+  "oscuro": "#0F0E0F"
  },
- "titular_y": 250,
- "titular_px": 84,
+ "titular_y": 260,
+ "titular_px": 68,
  "estrellas": [
   5,
   11,
@@ -53,6 +53,11 @@
      "con música"
     ],
     "fuente": "DEMO · datos de ejemplo"
+   },
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 110,
+    "y": 1500
    }
   },
   {
@@ -66,27 +71,48 @@
     "sub": "reverse-video",
     "columnas": [
      "reel",
-     "cortes",
+     "cuenta",
+     "tipo",
      "ppm"
     ],
     "filas": [
      [
       "anuncio",
-      "46",
+      "@Cuenta A",
+      "#SaaS",
       "262"
      ],
      [
       "dato",
-      "23",
-      "—"
+      "@Cuenta A",
+      "#datos",
+      "238"
+     ],
+     [
+      "problema",
+      "@Cuenta B",
+      "#SaaS",
+      "251"
      ],
      [
       "nuestro v3",
-      "23",
+      "@Nosotros",
+      "#skill",
       "244"
      ]
     ],
-    "pie": "medido con reverse-video"
+    "pie": "Medido · 3 reels",
+    "pestanas": [
+     "Todos",
+     "Anuncios",
+     "Datos"
+    ],
+    "pie_der": "filas en directo"
+   },
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 120,
+    "y": 1400
    }
   },
   {
@@ -112,6 +138,21 @@
       "17c"
      ]
     ]
+   },
+   "chips": [
+    {
+     "t": "Crece con Claude",
+     "sub": "guion de 44 s",
+     "estilo": "avatar",
+     "x": 560,
+     "y": 930,
+     "at": 0.6
+    }
+   ],
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 110,
+    "y": 1500
    }
   },
   {
@@ -150,26 +191,73 @@
     "med_et": "el más rápido",
     "med": "46",
     "pie": "medido con reverse-video"
+   },
+   "pasos": {
+    "etapas": [
+     "GUION",
+     "VOZ",
+     "MONTAJE"
+    ],
+    "activo": 2,
+    "y": 470
+   },
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 110,
+    "y": 1560
    }
   },
   {
    "tipo": "anillo",
-   "fondo": "oscuro",
+   "fondo": "claro",
    "desde": 35,
    "p": {
     "pct": 80,
-    "titulo": "tiempo con voz",
-    "badge": "nuestro v3",
-    "minis": [
+    "titulo": "TIEMPO CON VOZ · NUESTRO V3",
+    "sub": "del vídeo",
+    "badge": "con voz",
+    "leyenda": [
      [
-      "voz",
-      "244 ppm"
+      "Voz sonando",
+      1
      ],
      [
-      "volumen",
-      "−14 LUFS"
+      "Solo música",
+      0
      ]
+    ],
+    "nota_barra": "26 s medidos con reverse-video",
+    "clientes_t": "ESCENAS",
+    "clientes_sub": "con voz encima",
+    "clientes": [
+     {
+      "t": "Contador",
+      "sub": "escena 2",
+      "v": "100 %",
+      "pie": "voz todo el rato"
+     },
+     {
+      "pie": "midiendo…"
+     },
+     {
+      "pie": "midiendo…"
+     }
     ]
+   },
+   "pasos": {
+    "etapas": [
+     "GUION",
+     "VOZ",
+     "MONTAJE"
+    ],
+    "activo": 1,
+    "y": 470,
+    "num": false
+   },
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 110,
+    "y": 1490
    }
   },
   {
@@ -191,9 +279,65 @@
    }
   },
   {
+   "tipo": "posts",
+   "fondo": "claro",
+   "desde": 49,
+   "p": {
+    "y": 560,
+    "pildora": "te la piden",
+    "pildora_y": 1400,
+    "a": {
+     "nombre": "Laura",
+     "usuario": "@laura.edita · 2 h",
+     "texto": "¿Cómo hiciste este vídeo? Pásamelo",
+     "cab": "Comentarios de hoy",
+     "filas": [
+      [
+       "9:00",
+       "¿me la pasas?",
+       0
+      ],
+      [
+       "9:30",
+       "¿es gratis?",
+       0
+      ],
+      [
+       "10:00",
+       "lo quiero",
+       0
+      ],
+      [
+       "10:30",
+       "¿qué voz es?",
+       0
+      ]
+     ],
+     "likes": "214",
+     "resp": "38 respuestas"
+    },
+    "b": {
+     "nombre": "Marco",
+     "usuario": "@marco.studio · 2 h",
+     "texto": "Mi editor 2.0: 14 efectos nuevos",
+     "cab": "Novedades",
+     "chips": [
+      "Brillo",
+      "Zoom",
+      "Glitch",
+      "Rótulos",
+      "LUTs",
+      "Exportar"
+     ],
+     "likes": "9",
+     "resp": "0 respuestas"
+    }
+   }
+  },
+  {
    "tipo": "movil",
    "fondo": "oscuro",
-   "desde": 49,
+   "desde": 53,
    "p": {
     "app": "mensajes",
     "titulo": "Crece con Claude",
@@ -203,7 +347,25 @@
      "¿Me la pasas?",
      "Comenta ANIMA"
     ]
-   }
+   },
+   "chips": [
+    {
+     "t": "Laura",
+     "sub": "¿me la pasas?",
+     "estilo": "avatar",
+     "x": 70,
+     "y": 560,
+     "at": 0.3
+    },
+    {
+     "t": "Dani",
+     "sub": "¡comento ANIMA!",
+     "estilo": "avatar",
+     "x": 640,
+     "y": 1500,
+     "at": 0.8
+    }
+   ]
   },
   {
    "tipo": "factura",
@@ -227,8 +389,33 @@
      ]
     ],
     "total": "0 €",
-    "sello": "GRATIS"
+    "sello": "GRATIS",
+    "de_sub": "vídeos hechos con código",
+    "numero": "nº 0042",
+    "para_sub": "tu cuenta",
+    "flujo": [
+     [
+      "Enviada",
+      "1 dic · 9:02"
+     ],
+     [
+      "Abierta",
+      "1 dic · 9:40"
+     ],
+     [
+      "Pagada",
+      "0 € · gratis"
+     ]
+    ],
+    "pie": "Pagado: nada",
+    "estado": "Gratis"
+   },
+   "nota": {
+    "t": "Valores ilustrativos",
+    "x": 130,
+    "y": 1450
    }
   }
- ]
+ ],
+ "variante": "dato"
 }

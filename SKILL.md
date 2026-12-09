@@ -96,15 +96,37 @@ como ilustrativas.
 
 
 ## Variante «dato» (como el reel del 2,9 %): tarjetas de datos
-`scripts/tarjetas_dato.py` (se cargan solas en construir.py). En el plan: `"estrella": "caja"` marca las palabras
-estrella con un recuadro de color que se dibuja de izquierda a derecha (en vez de agrandarlas), y acento magenta
-`#B842AC` sobre `#F4F4F1` / `#151317`. Tipos nuevos (parámetros en `p`):
+`scripts/tarjetas_dato.py` y `scripts/extras_dato.py` (se cargan solos en construir.py). En el plan:
+`"variante": "dato"` (o `"estrella": "caja"`). Con eso, construir.py hace lo que mide el original:
+- las palabras estrella llevan un **recuadro con tiradores** en dos esquinas, que se dibuja de izquierda a derecha;
+- titular más pequeño (`"titular_px": 68`) y palabras por decir en gris medio (`"fantasma"`, 0,34);
+- papel milimetrado fino (`"cuadricula"`, 45 px), acento `#B842AC` sobre `#F2F3EF` / `#0F0E0F`;
+- **fundido con desenfoque** en cada corte en vez de píxeles, y **sin cubos flotando**;
+- sombra de tarjeta con un toque del acento.
+
+**Densidad (lo que más lo acerca al original):** cada plano lleva la tarjeta principal y, además, 2 o 3 piezas
+sueltas. Se ponen en la escena, al lado de `tipo` (no dentro de `p`):
+- `"pasos": {"etapas": ["GUION","VOZ","MONTAJE"], "activo": 2, "y": 470, "num": true}`: línea con puntos y el
+  número grande del paso («uno, dos, tres» del guion).
+- `"chips": [{"t": "solo creadores", "estilo": "oscuro|acento|claro|suave|avatar", "sub": "Madrid", "x": 120,
+  "y": 560, "at": "marca o segundos", "grande": false}]`: píldoras y avatares con nombre alrededor de la tarjeta.
+- `"nota": "Valores ilustrativos"` (o `{"t", "x", "y"}`): obligatoria si las cifras son de ejemplo.
+Hoja de planos de la demo medida con reverse-video: `examples/demo-dato/planos.jpg` (10 planos, ~2,6 s cada uno; el
+original hace 21 planos de 2,5 s). Para comparar el tuyo, copia el render como `video.mp4` en una carpeta y pasa
+`measure.py <carpeta> --stems off --ocr off` de reverse-video: deja `img/shots_01.jpg`.
+
+Tipos (parámetros en `p`):
 - `mapa`: país hecho de cuadritos (península ibérica por defecto, `forma` = polígono 0..1) inclinado en 3D, se llena
   del centro afuera; `pines` [{x,y,ini,et}], `leyenda`, `fuente`.
-- `contador`: tabla con cifra que sube (`n`, `sep`) y recuadro al final; `columnas`, `filas`, `pie`.
+- `contador`: app con pestañas (`pestanas`), cifra que sube (`n`, `sep`) con recuadro y barra, y tabla (`columnas`,
+  `filas`; en una celda `@Nombre` pone avatar y `#B2B` una etiqueta); `pie`, `pie_der`.
+- `posts`: dos publicaciones lado a lado, la buena resaltada (`a`, `b`: `nombre`, `usuario`, `texto`, `filas`
+  [[hora, texto, mal]] o `chips`, `likes`, `resp`) y `pildora` debajo («problema» frente a «funciones»).
 - `barras`: barras que crecen, una `dest` con etiqueta `med` resaltada.
-- `anillo`: porcentaje en anillo (`pct`), `badge`, `minis` [[etiqueta, valor]].
-- `factura`: líneas, total y sello.
+- `anillo`: anillo a la izquierda (`pct`, `sub`) y a la derecha píldora grande (`badge`), `leyenda` [[texto, 1|0]] y
+  barra (`nota_barra`); debajo, `clientes` [{t, sub, v, pie}] (los vacíos salen como «esperando»).
+- `factura`: logo y `de`/`de_sub`, `numero`, bloque «facturar a» resaltado (`para`, `para_sub`), `lineas`, `total`,
+  `sello`, `estado`, y `flujo` [[estado, detalle]] (enviada → abierta → pagada) debajo.
 
 **Piezas three.js** (3D de verdad, con luz, niebla y profundidad; cada una pinta su propio canvas WebGL desde el
 tiempo del vídeo, así que cada render sale idéntico; `construir.py` copia `scripts/three/` a `comp/lib/` solo si

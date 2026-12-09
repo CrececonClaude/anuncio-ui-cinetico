@@ -75,34 +75,6 @@ def c_mapa(p, t, d, P):
     return h, css, js
 
 
-# ---------------------------------------------------------------- contador dentro de una tabla
-def c_contador(p, t, d, P):
-    filas = P.get("filas", [])
-    cab = P.get("columnas", [])
-    rows = "".join(f'<div class="tr" id="{p}-f{i}">' + "".join(f"<span>{esc(c)}</span>" for c in f) + "</div>" for i, f in enumerate(filas))
-    h = f"""<div class="card" id="{p}-card" style="left:120px;top:620px;width:840px;padding:30px 36px">
-<div class="row"><i class="dot" style="background:#FF5F57"></i><i class="dot" style="background:#FEBC2E"></i><i class="dot" style="background:#28C840"></i>
-<div style="font:700 32px Outfit;margin-left:14px">{esc(P.get('app','Rastreador'))}</div></div>
-<div class="row" style="margin-top:22px;justify-content:space-between"><span class="tag">● {esc(P.get('etiqueta','rastreadas'))}</span><span class="lab" style="font-size:20px">{esc(P.get('sub',''))}</span></div>
-<div class="big"><i class="bx" id="{p}-bx"></i><span id="{p}-n">0</span></div>
-<div class="tr th">{''.join(f'<span>{esc(c)}</span>' for c in cab)}</div>{rows}
-<div class="lab" style="margin-top:16px;font-size:20px">{esc(P.get('pie',''))}</div></div>"""
-    css = f"""#{p} .dot{{width:20px;height:20px;border-radius:50%;display:inline-block}}
-#{p} .tag{{background:var(--chip);color:var(--accent);font:700 26px Outfit;padding:6px 18px;border-radius:999px}}
-#{p} .big{{position:relative;display:inline-block;font:800 150px Outfit;letter-spacing:-.04em;margin:14px 0 18px;padding:0 18px;color:var(--ink)}}
-#{p} .bx{{position:absolute;inset:6px -4px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:4px solid var(--accent);border-radius:10px;transform-origin:0 50%;transform:scaleX(0)}}
-#{p} .big span{{position:relative}}
-#{p} .tr{{display:grid;grid-template-columns:repeat({max(1, len(cab))},1fr);font:500 24px Outfit;padding:10px 0;border-top:1.5px solid var(--line);color:var(--ink)}}
-#{p} .tr.th{{font:600 18px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}}
-#{p} .tr span:last-child{{color:var(--accent);font-weight:700}}"""
-    at = t.get("n", 0.25)
-    js = (fmt_js() + f"tl.fromTo('#{p}-card',{{y:60,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.02);"
-          + contar_js(p, f"{p}-n", P.get("n", 430000), at, P.get("dur_conteo", 0.55), P.get("sep", ","))
-          + caja_js(f"{p}-bx", t.get("caja", at + 0.6))
-          + f"tl.fromTo('#{p} .tr:not(.th)',{{x:-30,opacity:0}},{{x:0,opacity:1,duration:.16,stagger:.05}},{at}+.1);")
-    return h, css, js
-
-
 # ---------------------------------------------------------------- barras con una destacada (mediana)
 def c_barras(p, t, d, P):
     bs = P.get("barras", []); mx = max(b["v"] for b in bs) if bs else 1
@@ -136,49 +108,193 @@ def c_barras(p, t, d, P):
     return h, css, js
 
 
+# ---------------------------------------------------------------- contador dentro de una tabla
+def _celda(c):
+    # «@Nombre» = avatar + nombre · «#B2B» = etiqueta · el resto, texto
+    c = str(c)
+    if c.startswith("@"):
+        return f'<span><i class="cav"></i>{esc(c[1:])}</span>'
+    if c.startswith("#"):
+        return f'<span><b class="cpl">● {esc(c[1:])}</b></span>'
+    return f"<span>{esc(c)}</span>"
+
+
+def c_contador(p, t, d, P):
+    filas = P.get("filas", [])
+    cab = P.get("columnas", [])
+    tabs = "".join(f'<span class="tb{" on" if i == 0 else ""}">{esc(x)}</span>' for i, x in enumerate(P.get("pestanas", [])))
+    rows = "".join(f'<div class="tr" id="{p}-f{i}">' + "".join(_celda(c) for c in f) + "</div>" for i, f in enumerate(filas))
+    h = f"""<div class="card" id="{p}-card" style="left:110px;top:560px;width:860px;padding:30px 36px 24px">
+<div class="row"><i class="dot" style="background:#FF5F57"></i><i class="dot" style="background:#FEBC2E"></i><i class="dot" style="background:#28C840"></i>
+<div class="ico">▥</div><div style="font:700 40px Outfit">{esc(P.get('app','Rastreador'))}</div><i class="dot" style="margin-left:auto;background:var(--accent)"></i></div>
+{f'<div class="tabs">{tabs}</div>' if tabs else ''}
+<div class="row" style="margin-top:22px;justify-content:space-between"><span class="tag">● {esc(P.get('etiqueta','rastreadas'))}</span><span class="lab" style="font-size:20px">{esc(P.get('sub',''))}</span></div>
+<div class="bigw"><div class="big"><i class="bx" id="{p}-bx"></i><span id="{p}-n">0</span></div></div>
+<div class="prog"><i id="{p}-pg"></i></div>
+<div class="tr th">{''.join(f'<span>{esc(c)}</span>' for c in cab)}</div>{rows}
+<div class="row pie"><span><b style="color:var(--accent)">●</b> {esc(P.get('pie',''))}</span>{f'<b class="cpl" style="margin-left:auto">● {esc(P["pie_der"])}</b>' if P.get('pie_der') else ''}</div></div>"""
+    css = f"""#{p} .dot{{width:18px;height:18px;border-radius:50%;display:inline-block}}
+#{p} .ico{{width:50px;height:50px;border-radius:14px;background:var(--accent);color:#fff;font-size:28px;display:flex;align-items:center;justify-content:center;margin-left:10px}}
+#{p} .tabs{{display:flex;gap:30px;margin-top:18px;font:500 26px Outfit;color:var(--muted)}}
+#{p} .tb.on{{color:var(--ink);font-weight:700;border-bottom:4px solid var(--accent);padding-bottom:6px}}
+#{p} .tag{{background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent);font:700 32px Outfit;padding:6px 20px;border-radius:999px}}
+#{p} .bigw{{text-align:center}}
+#{p} .big{{position:relative;display:inline-block;font:800 168px Outfit;letter-spacing:-.045em;margin:10px 0 8px;padding:0 26px;color:var(--ink)}}
+#{p} .bx{{position:absolute;inset:10px -2px 4px;background:color-mix(in srgb,var(--accent) 22%,transparent);border:4px solid var(--accent);border-radius:8px;transform-origin:0 50%;transform:scaleX(0)}}
+#{p} .big span{{position:relative}}
+#{p} .prog{{height:8px;border-radius:4px;background:var(--line);margin:0 0 26px;overflow:hidden}}
+#{p} .prog i{{display:block;height:100%;background:var(--accent);transform-origin:0 50%}}
+#{p} .tr{{display:grid;grid-template-columns:repeat({max(1, len(cab))},1fr);align-items:center;font:500 22px Outfit;padding:8px 0;border-top:1px solid var(--line);color:var(--ink)}}
+#{p} .tr.th{{font:600 17px 'JetBrains Mono',monospace;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;border-top:0}}
+#{p} .cav{{display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:8px;vertical-align:-4px;background:color-mix(in srgb,var(--accent) 50%,#e9c7e3)}}
+#{p} .cpl{{display:inline-block;font:700 18px Outfit;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:3px 12px;border-radius:999px}}
+#{p} .pie{{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font:500 20px Outfit;color:var(--muted)}}"""
+    at = t.get("n", 0.25)
+    js = (fmt_js() + f"tl.fromTo('#{p}-card',{{y:60,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.02);"
+          + contar_js(p, f"{p}-n", P.get("n", 430000), at, P.get("dur_conteo", 0.55), P.get("sep", ","))
+          + f"tl.fromTo('#{p}-pg',{{scaleX:0}},{{scaleX:1,duration:{P.get('dur_conteo', 0.55)},ease:'power2.out'}},{at});"
+          + caja_js(f"{p}-bx", t.get("caja", at + 0.6))
+          + f"tl.fromTo('#{p} .tr:not(.th)',{{x:-30,opacity:0}},{{x:0,opacity:1,duration:.16,stagger:.06}},{at}+.1);")
+    return h, css, js
+
+
 # ---------------------------------------------------------------- anillo de porcentaje
 def c_anillo(p, t, d, P):
-    pct = P.get("pct", 88); R = 190; C = 2 * 3.14159 * R
-    minis = "".join(f'<div class="card mini" id="{p}-m{i}"><div class="lab" style="font-size:18px">{esc(m[0])}</div><div style="font:700 30px Outfit;margin-top:6px">{esc(m[1])}</div></div>'
-                    for i, m in enumerate(P.get("minis", [])))
-    h = f"""<div class="card" id="{p}-card" style="left:140px;top:600px;width:800px;padding:40px;text-align:center">
-<div class="lab">{esc(P.get('titulo',''))}</div>
-<div style="position:relative;width:440px;height:440px;margin:20px auto 0">
-<svg width="440" height="440" viewBox="0 0 440 440" style="transform:rotate(-90deg)">
-<circle cx="220" cy="220" r="{R}" stroke="var(--line)" stroke-width="34" fill="none" stroke-dasharray="4 10"/>
-<circle id="{p}-arc" cx="220" cy="220" r="{R}" stroke="var(--accent)" stroke-width="34" fill="none" stroke-linecap="round" stroke-dasharray="{C:.1f}" stroke-dashoffset="{C:.1f}"/></svg>
-<div class="pc"><span id="{p}-n">0</span><small>%</small></div></div>
-<div class="badge" id="{p}-bd">{esc(P.get('badge',''))}</div></div>
-<div style="position:absolute;left:140px;top:1330px;width:800px;display:flex;gap:24px">{minis}</div>"""
-    css = f"""#{p} .pc{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 130px Outfit;letter-spacing:-.04em;color:var(--ink)}}
-#{p} .pc small{{font-size:70px;margin-left:4px}}
-#{p} .badge{{display:inline-block;margin-top:20px;background:var(--accent);color:#fff;font:700 32px Outfit;padding:10px 26px;border-radius:999px;opacity:0}}
-#{p} .mini{{position:relative;flex:1;padding:24px 26px}}"""
+    """Tarjeta con el anillo a la izquierda y, a la derecha, una píldora grande, la leyenda y una barra.
+    Debajo, opcional, una fila de tarjetas de cliente (`clientes`: [{"t","sub","v","pie"}], las vacías = «esperando»)."""
+    pct = P.get("pct", 88); R = 150; C = 2 * 3.14159 * R
+    ley = "".join(f'<div class="ly"><i style="background:{"var(--accent)" if on else "var(--line)"}"></i><span style="color:{"var(--ink)" if on else "var(--muted)"}">{esc(x)}</span></div>'
+                  for x, on in P.get("leyenda", []))
+    cli = ""
+    if P.get("clientes"):
+        cs = ""
+        for i, c in enumerate(P["clientes"]):
+            if c.get("t"):
+                cs += (f'<div class="cl on" id="{p}-c{i}"><i class="clav"></i><div style="font:700 26px Outfit;margin-top:12px">{esc(c["t"])}</div>'
+                       f'<div class="lab" style="font-size:15px;text-transform:none;letter-spacing:0">{esc(c.get("sub",""))}</div>'
+                       f'<div style="font:800 34px Outfit;color:var(--accent);margin-top:12px">{esc(c.get("v",""))}</div><div style="font:500 17px Outfit;color:var(--muted)">{esc(c.get("pie",""))}</div></div>')
+            else:
+                cs += f'<div class="cl" id="{p}-c{i}"><i class="clav" style="opacity:.3"></i><i class="sk"></i><i class="sk" style="width:60%"></i><div style="font:500 18px Outfit;color:var(--muted);margin-top:auto">{esc(c.get("pie","Esperando el pago"))}</div></div>'
+        cli = (f'<div class="row" style="position:absolute;left:110px;right:110px;top:1060px;justify-content:space-between"><span class="lab" style="font-size:20px"><b style="color:var(--ink)">{esc(P.get("clientes_t","CLIENTES"))}</b> {esc(P.get("clientes_sub",""))}</span><b class="live">● En directo</b></div>'
+               f'<div class="cls">{cs}</div>')
+    h = f"""<div class="card" id="{p}-card" style="left:110px;top:560px;width:860px;height:440px;padding:30px 36px">
+<div class="lab" style="font-size:19px">{esc(P.get('titulo',''))}</div>
+<div style="position:absolute;left:30px;top:70px;width:350px;height:350px">
+<svg width="350" height="350" viewBox="0 0 350 350" style="transform:rotate(-90deg)">
+<circle cx="175" cy="175" r="{R+26}" stroke="color-mix(in srgb,var(--accent) 40%,transparent)" stroke-width="10" fill="none" stroke-dasharray="2 9"/>
+<circle cx="175" cy="175" r="{R}" stroke="color-mix(in srgb,var(--accent) 12%,var(--card))" stroke-width="34" fill="none"/>
+<circle id="{p}-arc" cx="175" cy="175" r="{R}" stroke="var(--accent)" stroke-width="34" fill="none" stroke-linecap="round" stroke-dasharray="{C:.1f}" stroke-dashoffset="{C:.1f}"/></svg>
+<div class="pc"><div><span id="{p}-n">0</span><small>%</small></div><div class="pcs">{esc(P.get('sub',''))}</div></div></div>
+<div style="position:absolute;left:420px;right:36px;top:110px">
+<div class="badge" id="{p}-bd">{esc(P.get('badge',''))}</div>
+<div style="margin-top:30px">{ley}</div>
+<div class="bar"><i id="{p}-br" style="width:{pct}%"></i></div>
+<div class="lab" style="font-size:17px;text-transform:none;letter-spacing:0;margin-top:12px">{esc(P.get('nota_barra',''))}</div></div></div>
+{cli}"""
+    css = f"""#{p} .pc{{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 104px Outfit;letter-spacing:-.04em;color:var(--ink)}}
+#{p} .pc small{{font-size:64px;margin-left:2px}}
+#{p} .pcs{{font:500 22px Outfit;color:var(--muted);letter-spacing:0;margin-top:-6px}}
+#{p} .badge{{display:inline-block;background:var(--accent);color:#fff;font:800 54px Outfit;padding:10px 36px 14px;border-radius:999px;letter-spacing:-.02em;box-shadow:0 18px 40px color-mix(in srgb,var(--accent) 40%,transparent);opacity:0}}
+#{p} .ly{{display:flex;align-items:center;gap:12px;font:600 24px Outfit;margin:10px 0}}
+#{p} .ly i{{width:16px;height:16px;border-radius:4px}}
+#{p} .bar{{height:10px;border-radius:5px;background:var(--line);margin-top:20px;overflow:hidden}}
+#{p} .bar i{{display:block;height:100%;background:var(--accent);transform-origin:0 50%}}
+#{p} .cls{{position:absolute;left:110px;right:110px;top:1110px;display:flex;gap:20px}}
+#{p} .cl{{flex:1;height:300px;border-radius:22px;border:1.5px dashed color-mix(in srgb,var(--accent) 30%,var(--line));background:color-mix(in srgb,var(--accent) 5%,var(--card));padding:20px;display:flex;flex-direction:column}}
+#{p} .cl.on{{border:1.5px solid var(--line);background:var(--card);box-shadow:0 20px 50px color-mix(in srgb,var(--accent) 18%,rgba(0,0,0,.06));transform:rotate(-2deg)}}
+#{p} .clav{{width:56px;height:56px;border-radius:14px;background:color-mix(in srgb,var(--accent) 18%,var(--card))}}
+#{p} .sk{{display:block;height:14px;border-radius:7px;background:color-mix(in srgb,var(--ink) 8%,transparent);margin-top:14px;width:85%}}
+#{p} .live{{font:700 18px Outfit;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--card));padding:4px 12px;border-radius:999px}}"""
     at = t.get("n", 0.25)
     js = (fmt_js() + f"tl.fromTo('#{p}-card',{{y:60,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.02);"
           f"tl.fromTo('#{p}-arc',{{strokeDashoffset:{C:.1f}}},{{strokeDashoffset:{C*(1-pct/100):.1f},duration:.6,ease:'power2.out'}},{at});"
           + contar_js(p, f"{p}-n", pct, at, 0.6)
-          + f"tl.fromTo('#{p}-bd',{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.22,ease:'back.out(3)'}},{t.get('badge', at + 0.7)});"
-          f"tl.fromTo('#{p} .mini',{{y:60,opacity:0}},{{y:0,opacity:1,duration:.25,stagger:.1,ease:'power3.out'}},{at}+.4);")
+          + f"tl.fromTo('#{p}-br',{{scaleX:0}},{{scaleX:1,duration:.6,ease:'power2.out'}},{at});"
+          f"tl.fromTo('#{p}-bd',{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.22,ease:'back.out(3)'}},{t.get('badge', at + 0.5)});"
+          f"tl.fromTo('#{p} .cl',{{y:60,opacity:0}},{{y:0,opacity:1,duration:.25,stagger:.1,ease:'power3.out'}},{t.get('clientes', at + 0.5)});")
     return h, css, js
 
 
 # ---------------------------------------------------------------- factura
 def c_factura(p, t, d, P):
+    """Factura con bloque «facturar a» resaltado, líneas, total, sello y (opcional) el recorrido enviada → abierta → pagada."""
     lin = "".join(f'<div class="fl" id="{p}-l{i}"><span>{esc(a)}</span><span>{esc(b)}</span></div>' for i, (a, b) in enumerate(P.get("lineas", [])))
-    h = f"""<div class="card" id="{p}-card" style="left:150px;top:640px;width:780px;padding:40px 44px">
-<div class="row" style="justify-content:space-between"><div class="row"><div class="lg">✦</div><div style="font:700 34px Outfit">{esc(P.get('de',''))}</div></div><div class="lab">{esc(P.get('titulo','factura'))}</div></div>
-<div class="lab" style="margin-top:30px;font-size:18px">{esc(P.get('para_et','facturar a'))}</div><div style="font:700 36px Outfit;margin:6px 0 24px">{esc(P.get('para',''))}</div>
-{lin}<div class="fl tot"><span>Total</span><span id="{p}-tot">{esc(P.get('total',''))}</span></div>
-<div class="stamp" id="{p}-st">{esc(P.get('sello','PAGADO'))}</div></div>"""
-    css = f"""#{p} .lg{{width:60px;height:60px;border-radius:16px;background:var(--accent);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center}}
-#{p} .fl{{display:flex;justify-content:space-between;font:500 28px Outfit;padding:14px 0;border-top:1.5px solid var(--line)}}
-#{p} .fl.tot{{font:800 40px Outfit;border-top:3px solid var(--ink)}}
-#{p} .fl.tot span:last-child{{color:var(--accent)}}
-#{p} .stamp{{position:absolute;right:40px;top:170px;border:5px solid var(--accent);color:var(--accent);font:800 44px Outfit;padding:6px 22px;border-radius:14px;transform:rotate(-12deg);opacity:0}}"""
+    top = P.get("y", 560)
+    flujo = ""
+    if P.get("flujo"):
+        pasos = []
+        for i, (a, b) in enumerate(P["flujo"]):
+            ult = i == len(P["flujo"]) - 1
+            pasos.append(f'<div class="fj{" ult" if ult else ""}" id="{p}-fj{i}"><b>● {esc(a)}</b><span>{esc(b)}</span></div>')
+        flujo = f'<div class="fjs" style="top:{top + 760}px">' + '<i class="fa">→</i>'.join(pasos) + "</div>"
+    h = f"""<div class="card" id="{p}-card" style="left:130px;top:{top}px;width:820px;padding:36px 40px">
+<div class="row" style="justify-content:space-between;align-items:flex-start"><div class="row"><div class="lg">✦</div><div><div style="font:700 36px Outfit">{esc(P.get('de',''))}</div><div style="font:500 20px Outfit;color:var(--muted)">{esc(P.get('de_sub',''))}</div></div></div>
+<div style="text-align:right"><div style="font:800 34px Outfit;letter-spacing:.04em">{esc(P.get('titulo','FACTURA').upper())}</div><div class="lab" style="font-size:17px;letter-spacing:.04em">{esc(P.get('numero',''))}</div></div></div>
+<div class="para" id="{p}-para"><div class="lab" style="font-size:16px;color:var(--accent)">{esc(P.get('para_et','facturar a'))}</div><div style="font:700 36px Outfit;margin-top:4px">{esc(P.get('para',''))}</div><div style="font:500 22px Outfit;color:var(--muted)">{esc(P.get('para_sub',''))}</div></div>
+{lin}<div class="fl tot"><span>{esc(P.get('total_et','Total'))}</span><span id="{p}-tot">{esc(P.get('total',''))}</span></div>
+<div class="row" style="justify-content:space-between;margin-top:12px;font:500 19px Outfit;color:var(--muted)"><span>{esc(P.get('pie',''))}</span><b class="pg" id="{p}-pg">● {esc(P.get('estado','Pagada'))}</b></div>
+<div class="stamp" id="{p}-st">{esc(P.get('sello','PAGADO'))}</div></div>{flujo}"""
+    css = f"""#{p} .lg{{width:64px;height:64px;border-radius:18px;background:var(--accent);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center}}
+#{p} .para{{margin:26px 0 18px;padding:16px 22px;border-left:5px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--card))}}
+#{p} .fl{{display:flex;justify-content:space-between;font:500 26px Outfit;padding:12px 0;border-top:1px solid var(--line)}}
+#{p} .fl span:last-child{{font-family:'JetBrains Mono',monospace}}
+#{p} .fl.tot{{font:800 38px Outfit;border-top:2px solid var(--ink)}}
+#{p} .fl.tot span:last-child{{color:var(--accent);font:800 38px 'JetBrains Mono',monospace}}
+#{p} .pg{{color:#fff;background:var(--accent);padding:4px 14px;border-radius:999px;font:700 18px Outfit;opacity:0}}
+#{p} .stamp{{position:absolute;right:40px;top:200px;border:5px solid var(--accent);color:var(--accent);font:800 44px Outfit;padding:6px 22px;border-radius:14px;transform:rotate(-12deg);opacity:0}}
+#{p} .fjs{{position:absolute;left:130px;right:130px;display:flex;align-items:center;gap:8px}}
+#{p} .fj{{flex:1;border:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--card);border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:4px;opacity:0}}
+#{p} .fj b{{font:700 22px Outfit;color:var(--accent)}}
+#{p} .fj span{{font:500 17px 'JetBrains Mono',monospace;color:var(--muted)}}
+#{p} .fj.ult{{border-color:var(--accent);box-shadow:0 12px 30px color-mix(in srgb,var(--accent) 30%,transparent)}}
+#{p} .fa{{font-style:normal;color:var(--accent);font:700 30px Outfit}}"""
     js = (f"tl.fromTo('#{p}-card',{{y:70,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.02);"
+          f"tl.fromTo('#{p}-para',{{x:-20,opacity:0}},{{x:0,opacity:1,duration:.2}},{t.get('para', .2)});"
           f"tl.fromTo('#{p} .fl',{{opacity:0,x:-20}},{{opacity:1,x:0,duration:.15,stagger:.08}},{t.get('lineas', .3)});"
-          f"tl.fromTo('#{p}-st',{{scale:2.2,opacity:0}},{{scale:1,opacity:1,duration:.18,ease:'power3.in'}},{t.get('sello', .9)});")
+          f"tl.fromTo('#{p}-st',{{scale:2.2,opacity:0}},{{scale:1,opacity:1,duration:.18,ease:'power3.in'}},{t.get('sello', .9)});"
+          f"tl.fromTo('#{p}-pg',{{scale:.6,opacity:0}},{{scale:1,opacity:1,duration:.2,ease:'back.out(3)'}},{t.get('sello', .9)}+.1);"
+          + "".join(f"tl.fromTo('#{p}-fj{i}',{{y:20,opacity:0}},{{y:0,opacity:1,duration:.2,ease:'back.out(2)'}},{t.get(f'fj{i}', t.get('flujo', .5) + i * .25):.3f});" for i in range(len(P.get("flujo", [])))))
+    return h, css, js
+
+
+# ---------------------------------------------------------------- dos publicaciones comparadas
+def c_posts(p, t, d, P):
+    """Dos publicaciones lado a lado: la buena (resaltada, con agenda/filas y muchas respuestas) frente a la floja
+    (lista de funciones, pocas respuestas). `a` y `b`: {nombre, usuario, texto, filas|chips, likes, resp}; `pildora` bajo la buena."""
+    def post(k, Q, buena):
+        filas = ""
+        if Q.get("filas"):
+            filas = (f'<div class="ph">{esc(Q.get("cab",""))}</div>' +
+                     "".join(f'<div class="pr"><span>{esc(a)}</span><b class="{"mal" if m else "ok"}">{esc(b)}</b></div>' for a, b, m in Q["filas"]))
+        if Q.get("chips"):
+            filas = (f'<div class="ph">{esc(Q.get("cab",""))}</div><div class="pcs">' +
+                     "".join(f'<span><i>✦</i>{esc(c)}</span>' for c in Q["chips"]) + "</div>")
+        resp = Q.get("resp", "")
+        return (f'<div class="card post{" buena" if buena else ""}" id="{p}-{k}"><div class="row" style="gap:14px"><i class="pav"></i><div><div style="font:700 30px Outfit">{esc(Q.get("nombre",""))}</div>'
+                f'<div style="font:500 19px Outfit;color:var(--muted)">{esc(Q.get("usuario",""))}</div></div><span style="margin-left:auto;color:var(--muted)">···</span></div>'
+                f'<div class="ptx">{esc(Q.get("texto",""))}</div>{filas}'
+                f'<div class="row pft"><span>♥ {esc(Q.get("likes",""))}</span><span class="{"ac" if buena else ""}">💬 {esc(resp)}</span></div></div>')
+    h = (f'<div class="pw">{post("a", P.get("a", {}), True)}{post("b", P.get("b", {}), False)}</div>'
+         + (f'<div class="ppl" id="{p}-pl">✓ {esc(P["pildora"])}</div>' if P.get("pildora") else ""))
+    css = f"""#{p} .pw{{position:absolute;left:80px;right:80px;top:{P.get('y', 600)}px;display:flex;gap:22px;align-items:flex-start}}
+#{p} .post{{position:relative;flex:1;padding:24px 24px 20px;border-radius:26px}}
+#{p} .post.buena{{border:3px solid var(--accent);box-shadow:0 26px 70px color-mix(in srgb,var(--accent) 30%,transparent)}}
+#{p} .pav{{width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff 0 22%,transparent 23%),radial-gradient(circle at 50% 100%,#fff 0 38%,transparent 39%),color-mix(in srgb,var(--accent) 55%,#e9c7e3);flex:none}}
+#{p} .ptx{{font:700 34px Outfit;line-height:1.15;margin:18px 0 16px;letter-spacing:-.015em}}
+#{p} .ph{{font:500 19px Outfit;color:var(--muted);padding:10px 0;border-top:1px solid var(--line)}}
+#{p} .pr{{display:flex;align-items:center;gap:14px;margin:7px 0;font:500 20px 'JetBrains Mono',monospace;color:var(--muted)}}
+#{p} .pr b{{flex:1;font:600 21px Outfit;padding:7px 14px;border-radius:9px;border-left:4px solid var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card));color:var(--accent)}}
+#{p} .pr b.mal{{border:2px solid #E5484D;border-left-width:4px;background:color-mix(in srgb,#E5484D 12%,var(--card));color:#E5484D}}
+#{p} .pcs{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+#{p} .pcs span{{font:600 20px Outfit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;align-items:center}}
+#{p} .pcs i{{font-style:normal;color:var(--accent);font-size:16px}}
+#{p} .pft{{gap:26px;margin-top:16px;font:500 21px Outfit;color:var(--muted)}}
+#{p} .pft .ac{{color:var(--accent);font-weight:700}}
+#{p} .ppl{{position:absolute;left:250px;top:{P.get('pildora_y', 1420)}px;background:var(--accent);color:#fff;font:700 40px Outfit;padding:12px 34px;border-radius:999px;box-shadow:0 16px 40px color-mix(in srgb,var(--accent) 45%,transparent);opacity:0}}"""
+    js = (f"tl.fromTo('#{p}-a',{{y:70,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.02);"
+          f"tl.fromTo('#{p}-b',{{y:70,opacity:0}},{{y:0,opacity:1,duration:.3,ease:'power3.out'}},0.12);"
+          f"tl.fromTo('#{p} .pr,#{p} .pcs span',{{x:-16,opacity:0}},{{x:0,opacity:1,duration:.14,stagger:.05}},{t.get('filas', .35)});"
+          f"tl.fromTo('#{p}-pl',{{scale:.5,opacity:0}},{{scale:1,opacity:1,duration:.24,ease:'back.out(3)'}},{t.get('pildora', .9)});")
     return h, css, js
 
 

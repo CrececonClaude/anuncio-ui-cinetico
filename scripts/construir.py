@@ -300,6 +300,7 @@ tl.fromTo('#{p}-send',{{scale:1}},{{scale:1.15,duration:.12,yoyo:true,repeat:1}}
 CARDS = {k[2:]: v for k, v in globals().items() if k.startswith("c_")}
 sys.path.insert(0, str(Path(__file__).parent))
 from tarjetas_dato import CARDS_DATO, NECESITA_THREE
+from extras_dato import extras
 CARDS.update(CARDS_DATO)
 
 
@@ -335,6 +336,10 @@ def main():
         shutil.copy(a["de"], comp / "assets" / a["como"])
 
     th = plan["tema"]; acc = th["acento"]
+    # variante «dato»: recuadro en vez de agrandar, papel milimetrado fino, fundido con desenfoque, sin cubos flotando
+    dato = plan.get("variante") == "dato" or plan.get("estrella") == "caja"
+    celda = plan.get("cuadricula", 45 if dato else 90)
+    fantasma = plan.get("fantasma", .34 if dato else .16)
     light = dict(bg=th.get("claro", "#F6F7F5"), card="#FFFFFF", ink="#202323", muted="#9AA09E", line="#E4E7E5", chip="#EFF1EF")
     dark = dict(bg=th.get("oscuro", "#2C2E31"), card="#3A3D41", ink="#F6F7F8", muted="#8E949A", line="#4A4E53", chip="#45494E")
 
@@ -349,9 +354,22 @@ def main():
         pal = dark if s.get("fondo") == "oscuro" else light
         tloc = {m: round(max(0.05, words[i]["s"] - t0), 3) for m, i in s.get("marcas", {}).items()}
         h, css, js = CARDS[s["tipo"]](sid, tloc, dd, {**s.get("p", {}), "_t0": round(t0, 3)})
+        eh, ecss, ejs = extras(sid, tloc, dd, s)
+        h, css, js = h + eh, css + "\n" + ecss, js + ejs
+        if dato:
+            # recuadro con tiradores en dos esquinas, sombra de tarjeta con un toque del acento
+            css += (f"\n#{sid} .bx::before,#{sid} .bx::after{{content:'';position:absolute;width:12px;height:12px;border-radius:50%;"
+                    f"background:var(--accent);border:3px solid var(--card)}}#{sid} .bx::before{{left:-9px;top:-9px}}#{sid} .bx::after{{right:-9px;bottom:-9px}}"
+                    f"\n#{sid} .card{{box-shadow:0 30px 80px color-mix(in srgb,var(--accent) 16%,rgba(0,0,0,.08)),0 2px 0 rgba(255,255,255,.6) inset}}")
+            # transición: el plano entra desde un desenfoque y el anterior se desenfoca al irse
+            if k > 0 and s.get("transicion", "desenfoque") == "desenfoque":
+                js += f"tl.fromTo('#{sid}-cam',{{filter:'blur(16px)',opacity:.35}},{{filter:'blur(0px)',opacity:1,duration:.22,ease:'power2.out'}},0);"
+            if k + 1 < len(scenes) and scenes[k + 1].get("transicion", "desenfoque") == "desenfoque":
+                js += f"tl.fromTo('#{sid}-punch',{{filter:'blur(0px)'}},{{filter:'blur(14px)',duration:.12,ease:'power2.in',immediateRender:false}},{max(0, dd - .12):.3f});"
         vars_ = ";".join(f"--{k2}:{v}" for k2, v in pal.items()) + f";--accent:{acc}"
         glow = (f"radial-gradient(circle at 50% 55%, {acc}55 0%, transparent 55%)," if s.get("fondo") == "oscuro" else "")
-        grid = ("linear-gradient(rgba(0,0,0,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.035) 1px,transparent 1px)"
+        ga = .06 if dato else .035  # papel milimetrado más visible en la variante dato
+        grid = (f"linear-gradient(rgba(0,0,0,{ga}) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,{ga}) 1px,transparent 1px)"
                 if s.get("fondo") != "oscuro" else
                 "linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px)")
         punch = s.get("punch")  # marca donde la cámara salta (punch-in)
@@ -366,7 +384,7 @@ def main():
         a0, a1 = (1.0, 1.05) if push == "in" else (1.06, 1.0)
         f = f"""<template>
 <style>
-#{sid}{{position:absolute;inset:0;{vars_};background:{glow}{grid},{pal['bg']};background-size:auto,90px 90px,90px 90px,auto;overflow:hidden}}
+#{sid}{{position:absolute;inset:0;{vars_};background:{glow}{grid},{pal['bg']};background-size:auto,{celda}px {celda}px,{celda}px {celda}px,auto;overflow:hidden}}
 #{sid}-cam{{position:absolute;inset:0;transform-origin:50% 55%}}
 {CARD_CSS.replace('.card', f'#{sid} .card').replace('.lab', f'#{sid} .lab').replace('.chip', f'#{sid} .chip').replace('.acc', f'#{sid} .acc').replace('.row', f'#{sid} .row')}
 {css}
@@ -387,7 +405,7 @@ window.__timelines["{sid}"] = tl;
         hosts.append(f'<div id="{sid}" data-composition-id="{sid}" data-composition-src="compositions/{sid}.html" data-start="{t0:.3f}" data-duration="{dd:.3f}" data-track-index="1" data-track-kind="graphics" data-width="{W}" data-height="{H}" style="z-index:1"></div>')
         if k > 0:
             cut_times.append(t0)
-            flips.append(s.get("transicion", "pixel" if s.get("fondo") != scenes[k-1].get("fondo") else "corte"))
+            flips.append(s.get("transicion", ("desenfoque" if dato else "pixel") if s.get("fondo") != scenes[k-1].get("fondo") else ("desenfoque" if dato else "corte")))
 
     # ---- titular cinético
     groups = bloques(words, [s["desde"] for s in scenes], estrellas, plan.get("palabras_por_bloque", 3))
@@ -403,17 +421,17 @@ window.__timelines["{sid}"] = tl;
             spans.append(f'<span class="w{" st" if star and not caja else ""}{" cj" if caja else ""}" id="tw{i}">' + (f'<i class="bx" id="bx{i}"></i>' if caja else '') + f'<span>{esc(w)}</span></span>')
             lt = round(words[i]["s"] - g0, 3)
             if caja:
-                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:.16,y:10}},{{opacity:1,y:0,duration:.09,ease:'power2.out'}},{g0+lt:.3f});"
+                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:{fantasma},y:10}},{{opacity:1,y:0,duration:.09,ease:'power2.out'}},{g0+lt:.3f});"
                            f"tl.fromTo('#bx{i}',{{scaleX:0}},{{scaleX:1,duration:.14,ease:'power2.out'}},{g0+lt+0.04:.3f});")
             elif star:
-                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:.16,scale:1}},{{opacity:1,scale:2.3,duration:.07,ease:'power2.out'}},{g0+lt:.3f});"
+                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:{fantasma},scale:1}},{{opacity:1,scale:2.3,duration:.07,ease:'power2.out'}},{g0+lt:.3f});"
                            f"tl.to('#tw{i}',{{scale:1,duration:.16,ease:'power3.inOut'}},{g0+lt+0.33:.3f});")
                 others = [j for j in g if j != i and j < i]
                 if others:
                     sel = ",".join(f"#tw{j}" for j in others)
                     gjs.append(f"tl.to('{sel}',{{opacity:.18,duration:.06}},{g0+lt:.3f});tl.to('{sel}',{{opacity:1,duration:.12}},{g0+lt+0.36:.3f});")
             else:
-                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:.16,y:10}},{{opacity:1,y:0,duration:.09,ease:'power2.out'}},{g0+lt:.3f});")
+                gjs.append(f"tl.fromTo('#tw{i}',{{opacity:{fantasma},y:10}},{{opacity:1,y:0,duration:.09,ease:'power2.out'}},{g0+lt:.3f});")
         col = "#F6F7F8" if dark_at(g0 + 0.01) else "#202323"
         ghtml.append(f'<div class="tg clip" id="tg{gi}" data-start="{g0:.3f}" data-duration="{max(0.05, g1-g0):.3f}" style="color:{col}">{" ".join(spans)}</div>')
     titular = f"""<template>
@@ -447,7 +465,8 @@ window.__timelines["titular"] = tl;
         lib = comp / "lib"; lib.mkdir(exist_ok=True)
         for f3 in ("three.module.js", "three.core.js"):
             shutil.copy(Path(plan.get("three_dir", Path(__file__).parent / "three")) / f3, lib / f3)
-    if three:
+    vox = three and not (dato and not pix_t)  # en «dato» sin cortes de píxeles no hace falta la capa de cubos
+    if vox:
         sys.path.insert(0, str(Path(__file__).parent)); from voxeles import voxeles_html
         sq, parts = "", ""
         (comp / "compositions" / "voxeles.html").write_text(
@@ -481,7 +500,7 @@ cuts.forEach((T,k)=>{{
   ids.forEach((id,j)=>{{tl.fromTo(id,{{opacity:0}},{{opacity:1,duration:.02}},T-.15+din[j]);tl.to(id,{{opacity:0,duration:.02}},T+.02+dout[j]);}});
 }});
 // partículas: cuadritos que suben despacio
-for(let i=0;i<{0 if three else 34};i++){{const x=r()*{W}, y=r()*{H}, sz=8+r()*18, el='#pt'+i;
+for(let i=0;i<{0 if (three or dato) else 34};i++){{const x=r()*{W}, y=r()*{H}, sz=8+r()*18, el='#pt'+i;
   document.getElementById('pt'+i).style.cssText+=`;left:${{x}}px;top:${{y}}px;width:${{sz}}px;height:${{sz}}px;background:${{r()<.5?ACC:'#ffffff'}}`;
   tl.fromTo(el,{{y:0}},{{y:-300-r()*500,duration:{dur},ease:'none'}},0);}}
 // color de la marca según el fondo
@@ -499,7 +518,7 @@ window.__timelines["pixeles"] = tl;
 <div id="root" data-composition-id="main" data-start="0" data-duration="{dur:.3f}" data-width="{W}" data-height="{H}">
 {chr(10).join(hosts)}
 <div id="titular" data-composition-id="titular" data-composition-src="compositions/titular.html" data-start="0" data-duration="{dur:.3f}" data-track-index="2" data-track-kind="captions" data-width="{W}" data-height="{H}" style="z-index:5"></div>
-{'<div id="voxeles" data-composition-id="voxeles" data-composition-src="compositions/voxeles.html" data-start="0" data-duration="%.3f" data-track-index="3" data-track-kind="graphics" data-width="%d" data-height="%d" style="z-index:7"></div>' % (dur, W, H) if three else ''}
+{'<div id="voxeles" data-composition-id="voxeles" data-composition-src="compositions/voxeles.html" data-start="0" data-duration="%.3f" data-track-index="3" data-track-kind="graphics" data-width="%d" data-height="%d" style="z-index:7"></div>' % (dur, W, H) if vox else ''}
 <div id="pixeles" data-composition-id="pixeles" data-composition-src="compositions/pixeles.html" data-start="0" data-duration="{dur:.3f}" data-track-index="3" data-track-kind="graphics" data-width="{W}" data-height="{H}" style="z-index:8"></div>
 <audio id="mezcla" class="clip" data-start="0" data-duration="{dur:.3f}" data-track-index="4" data-volume="1" src="assets/mezcla.wav"></audio>
 </div>
