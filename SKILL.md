@@ -16,6 +16,16 @@ Recrea el **estilo** (no el contenido, ni la marca, ni el logo) de tres reels de
 Variables siempre: `TEMP=E:/tmp TMP=E:/tmp npm_config_cache=E:/cache/npm NODE_OPTIONS=--use-system-ca`
 (C: casi lleno; HTTPS interceptado).
 
+## Cómo lo quiere el usuario (por defecto, aprobado el 2026-12-09)
+
+Así es como debe salir, salvo que pida otra cosa (modelo: `examples/video03-3d-40s/`, su `planos.jpg`):
+- **Cambio de plano cada 2-3 s** (16 planos en 40 s). Un plano por frase corta de 5-7 palabras.
+- **Mucho 3D**: unos 2 de cada 3 planos con piezas three.js (`mapa3d`, `barras3d`, `anillo3d`, `suelo`, `esfera`,
+  `portatil`, `movil`); el texto largo (tablas, factura, posts) en HTML.
+- **Planos densos**: tarjeta + `chips`/avatares/`pasos`/`nota` alrededor, como el original.
+- Variante `dato`: recuadro con tiradores, fundido con desenfoque, papel milimetrado, alterna claro/oscuro.
+- Cifras reales (o marcadas como aproximadas o ilustrativas). Sin voz si lo pide: tiempos inventados + música.
+
 ## Lo que define el estilo (no lo pierdas)
 
 1. Titular cinético arriba (y≈250 px de 1920), palabra a palabra, en bloques de ≤3 palabras. Las palabras que vienen
