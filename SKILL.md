@@ -93,3 +93,18 @@ como ilustrativas.
   pero es un parecido, no está confirmado.
 - La transición de píxeles cubre ~60 % de la pantalla durante ~0,3 s. La del original además «monta» la tarjeta
   nueva por cuadros.
+
+
+## Variante «dato» (como el reel del 2,9 %): tarjetas de datos
+`scripts/tarjetas_dato.py` (se cargan solas en construir.py). En el plan: `"estrella": "caja"` marca las palabras
+estrella con un recuadro de color que se dibuja de izquierda a derecha (en vez de agrandarlas), y acento magenta
+`#B842AC` sobre `#F4F4F1` / `#151317`. Tipos nuevos (parámetros en `p`):
+- `mapa`: país hecho de cuadritos (península ibérica por defecto, `forma` = polígono 0..1) inclinado en 3D, se llena
+  del centro afuera; `pines` [{x,y,ini,et}], `leyenda`, `fuente`.
+- `contador`: tabla con cifra que sube (`n`, `sep`) y recuadro al final; `columnas`, `filas`, `pie`.
+- `suelo`: cifra gigante (`valor`, `decimales`, `sufijo`) sobre un suelo de puntos en perspectiva con cuadritos que brillan.
+- `barras`: barras que crecen, una `dest` con etiqueta `med` resaltada.
+- `anillo`: porcentaje en anillo (`pct`), `badge`, `minis` [[etiqueta, valor]].
+- `portatil`: portátil con app (`filas`, `boton`, `chip`). `factura`: líneas, total y sello.
+Marcas de tiempo opcionales por tarjeta (`n`, `caja`, `pin0`, `med`, `badge`, `sello`…). Ejemplo y fotogramas en
+`examples/demo-dato/`. Las cifras de un vídeo de datos tienen que ser reales y con fuente.

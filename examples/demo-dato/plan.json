@@ -1,0 +1,191 @@
+{
+ "marca": "Crece con Claude",
+ "motor": "three",
+ "estrella": "caja",
+ "tema": {
+  "acento": "#B842AC",
+  "claro": "#F4F4F1",
+  "oscuro": "#151317"
+ },
+ "titular_y": 250,
+ "titular_px": 84,
+ "estrellas": [
+  5,
+  11,
+  19,
+  26,
+  34,
+  41,
+  47
+ ],
+ "escenas": [
+  {
+   "tipo": "mapa",
+   "fondo": "claro",
+   "desde": 0,
+   "p": {
+    "pines": [
+     {
+      "x": 0.42,
+      "y": 0.42,
+      "ini": "M",
+      "et": "Madrid · 12 reels"
+     },
+     {
+      "x": 0.84,
+      "y": 0.3,
+      "ini": "B",
+      "et": "Barcelona · 9"
+     },
+     {
+      "x": 0.36,
+      "y": 0.85,
+      "ini": "S",
+      "et": "Sevilla · 7"
+     }
+    ],
+    "leyenda": [
+     "medido",
+     "con voz",
+     "con música"
+    ],
+    "fuente": "DEMO · datos de ejemplo"
+   }
+  },
+  {
+   "tipo": "contador",
+   "fondo": "claro",
+   "desde": 9,
+   "p": {
+    "app": "Medidor de reels",
+    "n": 262,
+    "etiqueta": "palabras / min",
+    "sub": "reverse-video",
+    "columnas": [
+     "reel",
+     "cortes",
+     "ppm"
+    ],
+    "filas": [
+     [
+      "anuncio",
+      "46",
+      "262"
+     ],
+     [
+      "dato",
+      "23",
+      "—"
+     ],
+     [
+      "nuestro v3",
+      "23",
+      "244"
+     ]
+    ],
+    "pie": "medido con reverse-video"
+   }
+  },
+  {
+   "tipo": "suelo",
+   "fondo": "oscuro",
+   "desde": 15,
+   "p": {
+    "valor": 24.7,
+    "sufijo": " dB",
+    "chip": "bajo la voz",
+    "izq": "MÚSICA · RMS"
+   }
+  },
+  {
+   "tipo": "barras",
+   "fondo": "claro",
+   "desde": 23,
+   "p": {
+    "titulo": "cortes por minuto",
+    "cabecera": "Tres reels medidos",
+    "barras": [
+     {
+      "et": "anuncio",
+      "v": 46.4,
+      "dest": 1
+     },
+     {
+      "et": "dato",
+      "v": 22.8
+     },
+     {
+      "et": "nuestro",
+      "v": 23.1
+     }
+    ],
+    "med_et": "el más rápido",
+    "med": "46",
+    "pie": "medido con reverse-video"
+   }
+  },
+  {
+   "tipo": "anillo",
+   "fondo": "oscuro",
+   "desde": 30,
+   "p": {
+    "pct": 80,
+    "titulo": "tiempo con voz",
+    "badge": "nuestro v3",
+    "minis": [
+     [
+      "voz",
+      "244 ppm"
+     ],
+     [
+      "volumen",
+      "−14 LUFS"
+     ]
+    ]
+   }
+  },
+  {
+   "tipo": "portatil",
+   "fondo": "claro",
+   "desde": 38,
+   "p": {
+    "app": "Claude Code",
+    "titulo": "anuncio-ui-cinetico",
+    "filas": [
+     "guion.md",
+     "voz 17c",
+     "titular",
+     "tarjetas",
+     "música"
+    ],
+    "boton": "Renderizar",
+    "chip": "con código"
+   }
+  },
+  {
+   "tipo": "factura",
+   "fondo": "claro",
+   "desde": 44,
+   "p": {
+    "de": "Crece con Claude",
+    "para": "Tu próximo reel",
+    "lineas": [
+     [
+      "Voz · Voicebox",
+      "0 €"
+     ],
+     [
+      "Música en código",
+      "0 €"
+     ],
+     [
+      "Render · HyperFrames",
+      "0 €"
+     ]
+    ],
+    "total": "0 €",
+    "sello": "GRATIS"
+   }
+  }
+ ]
+}

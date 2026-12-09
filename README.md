@@ -20,6 +20,7 @@ reconstruyó con código propio: ni sus vídeos, ni su música, ni sus textos.
 
 - `SKILL.md`: los pasos, las fórmulas medidas y las trampas que encontramos.
 - `scripts/construir.py`: genera el proyecto HyperFrames (14 tipos de tarjeta, titular cinético, cortes).
+- `scripts/tarjetas_dato.py`: tarjetas de la variante dato (mapa de cuadritos, contador, barras, anillo, suelo 3D, portátil, factura).
 - `scripts/voxeles.py`: la capa three.js (transición de cubos 3D, partículas, barrido glitch).
 - `scripts/musica.py`: música y pops hechos en código. `scripts/voz.py`: voz con Voicebox.
 - `scripts/alinear.py`: alinea el guion con los tiempos de Whisper. `scripts/acelerar.py`: sube el ritmo de la voz.
