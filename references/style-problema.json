@@ -1,0 +1,21 @@
+{
+  "name": "getripping-ui-kinetic-ad (problem-solution variant)",
+  "extends": "../reverse-DgbXfmGq7Pv/style.json",
+  "sources": [{"url": "https://www.instagram.com/p/DgDxUhSDFwc/", "likes": 518, "comments": 517, "duration_s": 71.9}],
+  "format": {"aspect": "9:16", "resolution": "1080x1920", "fps": 60, "duration_s": 71.9},
+  "script": {
+    "archetype": "problem-solution ad, product named late, free tip before CTA",
+    "beats": [
+      {"name": "promise", "t_s": [0, 4.0]}, {"name": "pain", "t_s": [4.0, 13.8]},
+      {"name": "machine reveal", "t_s": [13.8, 15.2]}, {"name": "mechanism", "t_s": [15.2, 51.8]},
+      {"name": "name + cost", "t_s": [51.8, 58.2]}, {"name": "free tip", "t_s": [58.2, 66.2]}, {"name": "cta", "t_s": [66.2, 71.9]}
+    ],
+    "language": {"wpm_talking": 253, "words_per_sentence": 14.3, "you_per_100": 7.0, "questions": 1}
+  },
+  "pacing": {"cuts_per_min": 51.7, "shot_s": {"mean": 1.14, "median": 0.8}, "first_cut_s": 0.93, "cuts_vs_speech": {"word_start_pct": 96.8}},
+  "editing": {"punch_scale": [1.07], "flash_frames": 13},
+  "colour": {"accent": "#B842AC", "palette": ["#F1F1F1", "#313033", "#443246", "#CBC2CB", "#B842AC"], "dark_frames_pct": 37.8, "light_frames_pct": 55.9},
+  "sound": {"music": {"heard_music_pct": 82.9, "under_voice_db": -24.9, "stops_s": [[15.0, 17.0], [23.0, 24.0], [29.0, 30.0], [32.0, 33.0]]},
+            "sfx": {"added_in_edit": "1 bubble pop, 1 heartbeat", "at_s": [13.7, 17.8]}},
+  "confidence": {"measured": ["pacing", "script.language", "colour"], "heard": ["sound"], "inferred": ["script.beats"]}
+}

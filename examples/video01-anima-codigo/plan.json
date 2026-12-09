@@ -1,0 +1,345 @@
+{
+ "marca": "Crece con Claude",
+ "tema": {
+  "acento": "#D97757",
+  "claro": "#F6F7F5",
+  "oscuro": "#2C2E31"
+ },
+ "titular_y": 250,
+ "titular_px": 92,
+ "palabras_por_bloque": 3,
+ "estrellas": [
+  1,
+  9,
+  14,
+  21,
+  33,
+  41,
+  56,
+  64,
+  77,
+  89,
+  96,
+  106,
+  115,
+  121,
+  127,
+  131,
+  135,
+  137
+ ],
+ "pops_s": [
+  0.68,
+  5.34,
+  12.54,
+  25.32,
+  36.84,
+  40.14,
+  53.9
+ ],
+ "huecos_s": [
+  [
+   18.55,
+   19.35
+  ]
+ ],
+ "assets": [
+  {
+   "de": "E:/VIDEOS INSTA/crece-con-claude/video01-escarabajo/v2/out/escarabajo_v2_movil.mp4",
+   "como": "escarabajo.mp4"
+  }
+ ],
+ "escenas": [
+  {
+   "tipo": "producto",
+   "fondo": "claro",
+   "desde": 0,
+   "marcas": {
+    "gratis": 2,
+    "chips": 5,
+    "cola": 6
+   },
+   "p": {
+    "nombre": "anima-codigo",
+    "sub": "skill para Claude",
+    "chips": [
+     "Guion",
+     "Personajes",
+     "Cámara",
+     "Música"
+    ],
+    "cola": [
+     "Episodio 1",
+     "Episodio 2",
+     "Episodio 3"
+    ]
+   },
+   "transicion": "pixel",
+   "punch": [
+    4,
+    9
+   ]
+  },
+  {
+   "tipo": "telefono",
+   "fondo": "oscuro",
+   "desde": 12,
+   "marcas": {
+    "tag": 16
+   },
+   "p": {
+    "video": "escarabajo.mp4",
+    "desde": 6,
+    "tag": "100 % código"
+   },
+   "transicion": "pixel",
+   "punch": [
+    18
+   ]
+  },
+  {
+   "tipo": "ceros",
+   "fondo": "oscuro",
+   "desde": 21,
+   "transicion": "pixel",
+   "marcas": {
+    "i0": 21,
+    "i1": 23,
+    "i2": 27
+   },
+   "p": {
+    "items": [
+     [
+      "🎥",
+      "Cámaras"
+     ],
+     [
+      "🎞",
+      "Clips de stock"
+     ],
+     [
+      "🤖",
+      "Vídeo con IA"
+     ]
+    ]
+   },
+   "punch": [
+    25
+   ]
+  },
+  {
+   "tipo": "codigo",
+   "fondo": "claro",
+   "desde": 31,
+   "marcas": {
+    "pct": 33
+   },
+   "p": {
+    "archivo": "ep01.py",
+    "lineas": [
+     "<span class='k'>from</span> anima <span class='k'>import</span> Plano, Personaje",
+     "bicho = Personaje(<span class='s'>'escarabajo'</span>, ojos=<span class='k'>True</span>)",
+     "p = Plano(fondo=<span class='s'>'selva'</span>, capas=<span class='f'>4</span>)",
+     "p.camara.empuja(<span class='f'>1.08</span>, seg=<span class='f'>3</span>)",
+     "p.luz_contorno(<span class='s'>'#ffd27a'</span>)",
+     "p.subtitulo(<span class='s'>'¿Sabías que...?'</span>)",
+     "render(p, fps=<span class='f'>30</span>)"
+    ]
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "lista",
+   "fondo": "claro",
+   "desde": 34,
+   "transicion": "pixel",
+   "marcas": {
+    "i0": 34,
+    "i1": 35,
+    "i2": 36,
+    "i3": 37,
+    "i4": 38,
+    "i5": 40
+   },
+   "p": {
+    "titulo": "todo en un paso",
+    "items": [
+     "Guion",
+     "Personajes",
+     "Cámara",
+     "Subtítulos",
+     "Música",
+     "Efectos"
+    ]
+   },
+   "punch": [
+    36,
+    38
+   ]
+  },
+  {
+   "tipo": "gauges",
+   "fondo": "oscuro",
+   "desde": 42,
+   "marcas": {
+    "g0": 43,
+    "g1": 50
+   },
+   "punch": [
+    49
+   ],
+   "p": {
+    "gauges": [
+     {
+      "nombre": "Animar",
+      "resultado": "resuelto",
+      "valor": 0.22
+     },
+     {
+      "nombre": "Look de estudio",
+      "resultado": "lo difícil",
+      "valor": 0.88,
+      "rojo": true
+     }
+    ]
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "capas",
+   "fondo": "oscuro",
+   "desde": 57,
+   "transicion": "pixel",
+   "marcas": {
+    "c0": 64,
+    "c1": 65,
+    "c2": 68,
+    "c3": 73
+   },
+   "punch": [
+    63,
+    65,
+    68
+   ],
+   "p": {
+    "capas": [
+     "Profundidad",
+     "Luz de contorno",
+     "Desenfoque",
+     "Color propio"
+    ]
+   }
+  },
+  {
+   "tipo": "ojos",
+   "fondo": "claro",
+   "desde": 74,
+   "marcas": {
+    "mira": 77,
+    "parpadeo": 79
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "onda",
+   "fondo": "oscuro",
+   "desde": 80,
+   "marcas": {
+    "h0": 89,
+    "h1": 92,
+    "h2": 93,
+    "h3": 96
+   },
+   "punch": [
+    86,
+    91
+   ],
+   "p": {
+    "golpes": 4
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "voz",
+   "fondo": "claro",
+   "desde": 97,
+   "marcas": {
+    "gratis": 106
+   },
+   "p": {
+    "titulo": "Voz local",
+    "sub": "en tu propio ordenador"
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "formatos",
+   "fondo": "claro",
+   "desde": 111,
+   "transicion": "pixel",
+   "marcas": {
+    "v": 111,
+    "h": 113,
+    "both": 114
+   },
+   "punch": [
+    114,
+    117
+   ]
+  },
+  {
+   "tipo": "precio",
+   "fondo": "oscuro",
+   "desde": 120,
+   "marcas": {
+    "r0": 120,
+    "r1": 122,
+    "pc": 124
+   },
+   "p": {
+    "tachados": [
+     "Créditos",
+     "Suscripción"
+    ]
+   },
+   "transicion": "pixel"
+  },
+  {
+   "tipo": "trato",
+   "fondo": "claro",
+   "desde": 128,
+   "marcas": {
+    "a": 128,
+    "b": 132
+   },
+   "p": {
+    "tu": [
+     "tú pones",
+     "el dato"
+    ],
+    "ella": [
+     "ella pone",
+     "la animación"
+    ]
+   },
+   "transicion": "pixel",
+   "punch": [
+    132
+   ]
+  },
+  {
+   "tipo": "final",
+   "fondo": "claro",
+   "desde": 136,
+   "transicion": "pixel",
+   "marcas": {
+    "palabra": 137
+   },
+   "p": {
+    "palabra": "ANIMA",
+    "marca": "Crece con Claude"
+   }
+  }
+ ],
+ "motor": "three"
+}

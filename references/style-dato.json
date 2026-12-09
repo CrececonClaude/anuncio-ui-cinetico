@@ -1,0 +1,23 @@
+{
+  "name": "getripping-ui-kinetic-data (stat explainer variant)",
+  "extends": "../reverse-DgbXfmGq7Pv/style.json",
+  "sources": [{"url": "https://www.instagram.com/p/Df2sT31ibFh/", "likes": 973, "comments": 197, "duration_s": 52.7}],
+  "format": {"aspect": "9:16", "resolution": "1080x1920", "fps": 60, "duration_s": 52.7},
+  "script": {
+    "archetype": "surprising stat -> 3 shared traits -> hard truth -> system CTA",
+    "beats": [
+      {"name": "sceptical question", "t_s": [0, 3.3]}, {"name": "stat", "t_s": [3.3, 13.3]}, {"name": "promise of 3", "t_s": [13.3, 16.0]},
+      {"name": "trait 1", "t_s": [16.0, 26.6]}, {"name": "trait 2", "t_s": [26.6, 33.0]}, {"name": "trait 3", "t_s": [33.0, 39.5]},
+      {"name": "hard truth", "t_s": [39.5, 45.3]}, {"name": "reframe + cta", "t_s": [45.3, 52.7]}
+    ],
+    "language": {"wpm_talking": 238, "words_per_sentence": 10.7, "you_per_100": 1.5, "we_per_100": 1.5, "numbers": 13, "pauses_per_min": 5.7}
+  },
+  "pacing": {"cuts_per_min": 22.8, "shot_s": {"mean": 2.51, "median": 2.37}, "first_cut_s": 3.23, "cuts_vs_speech": {"word_start_pct": 95.0}},
+  "editing": {"transitions": [{"type": "blur + zoom crossfade", "when": "between data slides"}], "camera_push_rate_pct_s": 1.04},
+  "motion": {"elements": [{"name": "keyword highlight box", "in": {"type": "pale accent fill + thin accent outline appears behind word"}},
+                          {"name": "data animations", "in": {"type": "count-ups, filling maps, donuts, bar growth inside the shot"}}]},
+  "type": {"captions": {"words": 4, "hold_s": 0.30, "y_centre_pct": 17.6, "cap_height_px_1080w": 50, "highlight": "box, not scale"}},
+  "colour": {"palette": ["#F2F3EF", "#0F0E0F", "#DDD4D9", "#2E292E", "#DEABD5"], "grounds": ["light graph paper", "near-black"], "light_frames_pct": 70.6},
+  "sound": {"music": {"heard_music_pct": 100, "under_voice_db": -24.4}, "sfx": {"added_in_edit": "none confident"}},
+  "confidence": {"measured": ["pacing", "script.language", "type.captions", "colour"], "heard": ["sound"], "seen": ["motion", "editing.transitions"], "inferred": ["script.beats"]}
+}

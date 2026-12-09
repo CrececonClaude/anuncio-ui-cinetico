@@ -1,0 +1,105 @@
+{
+  "name": "getripping-ui-kinetic-ad",
+  "sources": [
+    {"url": "https://www.instagram.com/p/DgbXfmGq7Pv/", "likes": 172, "comments": 344, "duration_s": 54.3},
+    {"url": "https://www.instagram.com/p/DgDxUhSDFwc/", "likes": 518, "comments": 517, "duration_s": 71.9, "note": "same template, magenta accent"},
+    {"url": "https://www.instagram.com/p/Df2sT31ibFh/", "likes": 973, "comments": 197, "duration_s": 52.7, "note": "same account"}
+  ],
+  "format": {"aspect": "9:16", "resolution": "1080x1920", "fps": 60, "duration_s": [50, 72]},
+
+  "script": {
+    "archetype": "SaaS feature-list ad, proof first, comment gate",
+    "beats": [
+      {"name": "hook", "t_s": [0, 3.3], "pattern": "This new [tool] does [heavy task] for me, and [this video] is its work"},
+      {"name": "proof", "t_s": [3.3, 6.3], "pattern": "It pulled [big number] in [short time]"},
+      {"name": "scope+promise", "t_s": [6.3, 10.8], "pattern": "[step], [step], [step], all of it. It's new and you can try it"},
+      {"name": "reframe", "t_s": [10.8, 17.5], "pattern": "[obvious part] isn't the hard part. [real problem] is"},
+      {"name": "mechanism", "t_s": [17.5, 31.3], "pattern": "First it [A]. Then it [B] for [your audience]. Not a copy, your version"},
+      {"name": "objections", "t_s": [31.3, 39.2], "pattern": "Afraid of [X]? You don't have to"},
+      {"name": "extra value", "t_s": [39.2, 49.3], "pattern": "No extra cost / it gets better the more you use it"},
+      {"name": "cta", "t_s": [49.3, 54.3], "pattern": "You bring [X], it brings [Y]. Comment [WORD] and I'll send it"}
+    ],
+    "hook": {"first_word_s": 0.0, "words_first_3s": 13, "visual": "product card wired to Instagram, queued videos", "text": "kinetic headline with 2 hero words", "promise": "a tool that runs your account"},
+    "rehooks_s": [10.8],
+    "cta": {"type": "comment gate", "at_s": 51.3, "pattern": "comment [short brand word] and I'll send you the tool"},
+    "language": {"wpm_talking": 262, "words_per_sentence": 10.7, "you_per_100": 9.8, "i_per_100": 1.3, "questions": 2, "pauses_over_025s_per_min": 0}
+  },
+
+  "pacing": {"cuts_per_min": 46.4, "shot_s": {"mean": 1.26, "median": 1.02, "p10": 0.07, "p90": 2.98},
+             "first_cut_s": 0.33, "shot_s_by_quarter": [0.87, 1.23, 2.09, 1.36],
+             "cuts_vs_speech": {"word_start_pct": 97.6, "mid_word_pct": 0.0}},
+
+  "shots": {
+    "compositions": [
+      {"name": "light ground + top headline + centred UI card", "share_pct": 55, "used_for": "steps, lists, product"},
+      {"name": "dark ground with accent glow + headline + UI card", "share_pct": 35, "used_for": "numbers, problem, reframe"},
+      {"name": "headline only, hero word", "share_pct": 5, "used_for": "emphasis"},
+      {"name": "end card: logo + Instagram profile card", "share_pct": 6, "used_for": "CTA"}
+    ],
+    "face": {"on_screen_pct": 6.0, "note": "only inside a mocked-up video card; no presenter"},
+    "camera": {"type": "virtual", "moves_pct": {"locked": 40.8, "pull out": 15.2, "push in": 13.5, "handheld-like": 24.7}, "push_rate_pct_s": 1.57},
+    "watermark": {"text": "small logo + brand name", "y_pct": 4, "always": true}
+  },
+
+  "editing": {
+    "cut_types": {"new": 32, "transition": 5, "jump": 5, "flash_frames": 8},
+    "transitions": [
+      {"type": "pixel-grid dissolve/assemble", "frames": 16, "peak_frame": 7, "easing": "even", "colours": ["ground", "accent", "#000000"], "when": "between most scenes"},
+      {"type": "blue pixel glitch sweep", "frames": 7, "when": "light to dark switch"}
+    ],
+    "zoom": {"push_rate_pct_s": 1.57, "snap_zooms": 0},
+    "background_particles": "floating small squares in ground + accent colours"
+  },
+
+  "motion": {
+    "elements": [
+      {"name": "headline word", "trigger": "each spoken word", "position_pct": {"x": 50, "y": 17},
+       "in": {"type": "fade grey-to-ink", "frames": 5, "easing": "ease-out"}, "hold_s": 0.27, "out": {"type": "ghost to grey behind next block"}},
+      {"name": "hero word", "trigger": "key noun or number", "position_pct": {"x": 50, "y": 17},
+       "in": {"type": "scale from 2.5x, accent colour", "frames": 8, "easing": "ease-out"}, "hold_s": 0.35,
+       "out": {"type": "shrink into line position", "frames": 8, "easing": "ease-in"}},
+      {"name": "number counter", "trigger": "spoken number", "in": {"type": "rolling digits count-up", "frames": 30, "easing": "ease-out"}},
+      {"name": "UI card", "trigger": "shot start", "in": {"type": "pixel assemble", "frames": 16}, "camera": "slow push 1.5%/s"},
+      {"name": "card internals", "trigger": "matching word", "in": {"type": "checks, bars fill, gauge needles, cursor clicks", "frames": [6, 12], "easing": "ease-out"}}
+    ]
+  },
+
+  "type": {
+    "captions": {
+      "role": "the headline is the caption; no other subtitles",
+      "font_match": "Satoshi Bold / General Sans Semibold, tight tracking (match, not confirmed)",
+      "case": "sentence", "cap_height_px_1080w": 69, "y_centre_pct": 17.0, "lines": [1, 3],
+      "words": 3, "hold_s": 0.27, "sync_vs_voice_s": 0.29,
+      "fill_on_light": "#262927", "fill_on_dark": "#F9FAFB", "highlight": "#3D8D74 (accent, per video)", "ghost": "#91BCAE / light grey",
+      "build": "word by word, previous words ghosted", "entrance": "fade + hero-word scale pop"
+    },
+    "ui_text": {"font_match": "same family, ~3.4% of height; tracked uppercase labels; monospace for small technical labels"}
+  },
+
+  "colour": {
+    "palette": [
+      {"hex": "#F8F9F8", "role": "light ground"}, {"hex": "#E8EAE9", "role": "light ground grid"},
+      {"hex": "#303234", "role": "dark ground"}, {"hex": "#344743", "role": "accent glow on dark"},
+      {"hex": "#3D8D74", "role": "accent (green here, magenta #B842AC in DgDxUhSDFwc)"}, {"hex": "#262927", "role": "ink"}
+    ],
+    "grade": {"brightness": 0.629, "saturation": 0.031, "warmth": -0.014},
+    "grounds": ["light with faint pixel grid", "dark with radial accent glow"], "light_frames_pct": 54.8, "dark_frames_pct": 15.2,
+    "texture": "pixel grid + floating squares"
+  },
+
+  "sound": {
+    "voice": {"lufs_mix": -14.1, "lra_lu": 1.5, "true_peak_dbtp": -3.9, "tone": "male, low +3.7 dB, little air, heavily compressed", "synthetic": "unknown"},
+    "music": {"bed": "tense electronic", "heard_music_pct": 96.2, "under_voice_db": -24.7, "bpm": 120, "ducking": "none seen", "stops_s": [[23.0, 24.0]]},
+    "sfx": {"added_in_edit": "3 soft bubble pops on element entrances", "at_s": [1.4, 5.7, 9.5]},
+    "voices": ["one male voice-over"]
+  },
+
+  "packaging": {"description_pattern": "one-line product claim + comment [WORD] and I'll send you the tool", "first_frame_is_cover": true, "cta_mechanic": "comment keyword → auto DM"},
+
+  "confidence": {
+    "measured": ["pacing", "script.language", "type.captions.words", "type.captions.y_centre_pct", "type.captions.cap_height_px_1080w", "colour.palette", "colour.grade", "sound.voice", "sound.music.under_voice_db", "editing.transitions[0].frames"],
+    "heard": ["sound.music.bed", "sound.music.heard_music_pct", "sound.sfx"],
+    "seen": ["motion.elements", "shots.compositions", "editing.transitions[1]", "type.ui_text"],
+    "inferred": ["type.captions.font_match", "sound.voice.synthetic", "shots.compositions.share_pct", "script.beats"]
+  }
+}

@@ -1,0 +1,95 @@
+---
+name: anuncio-ui-cinetico
+description: Make vertical faceless Reels in the "kinetic UI ad" style reverse-engineered from getripping (Ripping) - a fast voice-over, a word-by-word headline at the top with oversized accent "hero words", one animated UI card per sentence on alternating light/dark grounds, pixel-grid transitions, a tense code-made music bed and a "comment WORD" CTA. Spanish by default, free local voice (Voicebox 17c), rendered with HyperFrames. Use when the user asks for "un vídeo como los de getripping/Ripping", "anuncio con tarjetas de interfaz", "vídeo estilo producto SaaS", "hazme otro como el de anima-codigo", or to promote a tool, skill, app or product with this look; also for the stat-explainer variant ("vídeo de datos como el del 2,9 %").
+---
+
+# Anuncio UI cinético
+
+Recrea el **estilo** (no el contenido, ni la marca, ni el logo) de tres reels de getripping analizados con
+`reverse-video` el 2026-12-08: `E:\VIDEOS INSTA\reverse-DgbXfmGq7Pv\teardown.md` (anuncio),
+`reverse-DgDxUhSDFwc` (problema → solución) y `reverse-Df2sT31ibFh` (dato). Las cifras de cada uno están en
+`references/style-*.json`. El primer vídeo hecho con esto está en
+`E:\VIDEOS INSTA\estilo-ripping\video01-anima-codigo\` (plan en `examples/`).
+
+`SK` = la carpeta de esta skill. Python: `E:/claude-skills/anima-codigo/.venv/Scripts/python.exe -I -X utf8`
+(tiene numpy, scipy, soundfile). Whisper: el venv de reverse-video (`E:/claude-skills/reverse-video/.venv`).
+Variables siempre: `TEMP=E:/tmp TMP=E:/tmp npm_config_cache=E:/cache/npm NODE_OPTIONS=--use-system-ca`
+(C: casi lleno; HTTPS interceptado).
+
+## Lo que define el estilo (no lo pierdas)
+
+1. Titular cinético arriba (y≈250 px de 1920), palabra a palabra, en bloques de ≤3 palabras. Las palabras que vienen
+   se ven en gris fantasma (opacidad 0,16) y se encienden al decirlas. Las **palabras estrella** (producto, cifra,
+   remate) saltan a 2,3x en el color de acento y en ~0,33 s se encogen a su sitio, con el resto del bloque atenuado.
+2. Una **tarjeta de interfaz por frase**, que ilustra literalmente lo que dice la voz y anima sus partes en la palabra
+   que toca (checks, agujas, contadores, barras).
+3. Fondo **claro ↔ oscuro** que alterna entre escenas: claro con cuadrícula suave; oscuro con resplandor del acento.
+   Un solo color de acento por vídeo, todo lo demás gris.
+4. **Transición de píxeles** (cuadros de 90 px, ~0,3 s) en cada cambio de fondo, más cuadritos flotando siempre.
+5. Cortes **al empezar una palabra** (el plan los fija por índice de palabra), push-in lento de cámara (≈1,5 %/s)
+   y algún punch-in ×1,08 en una palabra clave.
+6. Voz rápida y continua, música electrónica tensa a ~−25 dB bajo la voz (sin ducking), un hueco de música de
+   ~0,8 s en el giro del guion, «pops» suaves en algunas palabras estrella. Mezcla a −14 LUFS.
+7. Cierre: logo + marca + caja de comentario que escribe la PALABRA del CTA.
+
+## Pasos
+
+1. **Guion** (en español, del usuario o redactado con una de las fórmulas de abajo). Enséñalo y **confírmalo antes
+   de la voz**. Si el usuario da el texto, va palabra por palabra.
+2. **Carpeta** `E:\VIDEOS INSTA\estilo-ripping\videoNN-<tema>\` con `lineas.json` (una frase por elemento).
+3. **Voz** (Voicebox 17c, gratis, GPU). No uses la GPU si ComfyUI tiene cola (`curl -s 127.0.0.1:8188/queue`).
+   Arranca el servidor con `bash E:/Apps/voicebox/arrancar-servidor.sh` (en segundo plano) y luego:
+   `PY $SK/scripts/voz.py <carpeta> --perfil "17c VOZ DEL VIDEO" --instruct "Cool, confident and self-assured product announcement. Brisk, energetic pace, crisp delivery, short pauses only, never slow." --pausa 0.12`
+   (unas 14 frases tardan ~15 min). **Para el servidor al acabar** (proceso `voicebox-server-cuda`) para liberar la GPU.
+4. **Tiempos por palabra** en CPU con faster-whisper medium (`language="es"`, `word_timestamps=True`) → `palabras.json`.
+   Después `PY $SK/scripts/alinear.py <carpeta>` pone el texto exacto del guion sobre esos tiempos y avisa si la
+   voz se comió alguna palabra. Si se la comió, regenera esa frase o quita la palabra del titular, y díselo al usuario.
+5. **Plan** `plan.json` (mira `examples/video01-anima-codigo/plan.json`): `marca`, `tema.acento`, `estrellas`
+   (índices de palabra), `pops_s`, `huecos_s`, `assets` y `escenas`. Cada escena tiene `tipo`, `fondo`
+   (claro/oscuro), `desde` (índice de palabra donde corta), `marcas` (nombre → índice de palabra para las
+   animaciones internas), `punch` opcional y `p` (textos de la tarjeta). Las escenas alternan fondo casi siempre.
+   Tipos de tarjeta: `producto`, `telefono` (vídeo real dentro de un móvil: la prueba), `ceros`, `codigo`,
+   `lista`, `gauges`, `capas`, `ojos`, `onda`, `voz`, `formatos`, `precio`, `trato`, `final`. Para un tipo nuevo,
+   añade una función `c_<tipo>(p, t, d, P)` en `construir.py` que devuelva (html, css, js).
+6. **Música + mezcla**: `PY $SK/scripts/musica.py <carpeta>` y luego
+   `ffmpeg -i mezcla_raw.wav -af loudnorm=I=-14:TP=-1.5:LRA=7 -ar 48000 mezcla.wav`.
+7. **Construir**: `PY $SK/scripts/construir.py <carpeta>` → `<carpeta>/comp/` (HyperFrames: una sub-composición
+   por escena + `titular` + `pixeles`).
+8. **Comprobar**: en `comp/`, `npx --yes hyperframes@latest check --json` (sin errores; los avisos de zona segura y
+   contraste se valoran) y `snapshot --at <tiempos>` para mirar fotogramas antes de renderizar.
+9. **Renderizar**: `npx --yes hyperframes@latest render -f 30 -o <carpeta>/<nombre>.mp4` (unos minutos).
+10. (Opcional) Mide el resultado con `reverse-video` y compáralo con `references/style-anuncio.json`.
+
+## Fórmulas de guion (palabras nuevas, nunca las suyas)
+
+**Anuncio** (50-60 s): Gancho «Esta [herramienta] hace [tarea] por ti, y [esto que ves] lo hizo ella» → Prueba
+(cifra o demostración real, antes de 5 s) → Alcance «[paso], [paso], [paso]. Todo.» → Giro «[lo obvio] no es lo
+difícil; lo difícil es [el problema real]» → Mecanismo → Objeciones «¿No quieres [miedo]? No hace falta» →
+Coste/extra → CTA «Tú pones [X], ella pone [Y]. Comenta [PALABRA] y te la mando.»
+
+**Problema → solución** (60-70 s): promesa → dolor del público → «pero [creencia] no funciona; [verdad], sí» →
+«aquí está la máquina» → mecanismo → nombre del producto tarde → un consejo gratis → CTA.
+
+**Dato** (50 s, el de más likes): pregunta escéptica → «analizamos [N]; solo [n] lo lograron: un [x] %» → «todos
+tenían 3 cosas en común» → uno, dos, tres con cifra → «lo que nadie quiere oír: [dato contraintuitivo]» →
+«no es [X], es [Y]» → CTA. Variante visual: menos cortes (~2,5 s por plano), la palabra clave se resalta con
+un recuadro en vez de agrandarse, y fondo de papel milimetrado. Las cifras tienen que ser reales o ir marcadas
+como ilustrativas.
+
+## Reglas
+
+- Nunca copies su marca, su logo, sus frases ni su producto. El acento, la marca y el logo son los del usuario.
+- No inventes pruebas: la «prueba» es una cifra real del usuario o un vídeo real suyo dentro del móvil.
+- Voz y textos en español, tal cual los aprueba el usuario. Una sola toma de voz; nada de créditos de pago sin
+  preguntar.
+- Entrega primero el vídeo; las mejoras menores de QA, después.
+
+## Diferencias conocidas con el original (v1, 2026-12-08)
+
+- Ritmo: el original hace ~46 cortes/min con planos de 1 s. La v1 hace ~15 escenas por minuto más punch-ins y
+  cambios de titular, porque la voz 17c es más lenta (~150 ppm frente a 260). Para acercarse, parte cada escena
+  en dos encuadres o acelera la voz.
+- Fuente: Outfit 700 con tracking −0,035 em (va incluida en HyperFrames). El original parece Satoshi o General Sans,
+  pero es un parecido, no está confirmado.
+- La transición de píxeles cubre ~60 % de la pantalla durante ~0,3 s. La del original además «monta» la tarjeta
+  nueva por cuadros.
